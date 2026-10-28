@@ -2,7 +2,7 @@
 
 import { createPortal } from "react-dom";
 import { useEffect, useRef, useState } from "react";
-import type { InvestmentProjectionProjectView } from "@athena/database";
+import type { InvestmentProjectionListItemView as InvestmentProjectionProjectView } from "@athena/database";
 import { isoDateLabel, money, percentFromBasisPoints } from "./investment-calculation";
 
 export function ProjectRow({ project, onOpen, onEdit, onDelete }: {

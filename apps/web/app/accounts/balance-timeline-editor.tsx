@@ -1,4 +1,4 @@
-import React, { type KeyboardEvent } from "react";
+import React, { startTransition, type KeyboardEvent } from "react";
 import { ConfirmationDialog } from "../components/confirmation-dialog";
 import { InvestmentDropdown, type InvestmentDropdownOption } from "../investments/investment-dropdown";
 import { type AccountActionState } from "./action-helpers";
@@ -76,7 +76,6 @@ export function BalanceTimelineEditor({
   readonly onKeyDown: (event: KeyboardEvent<HTMLFormElement>) => void;
 }) {
   const disableEditor = pending || notePending || deletePending;
-  const confirmFormId = `confirm-balance-${account.id}-${column.date}`;
   const noteFormId = `note-balance-${account.id}-${column.date}`;
   return <div className="timeline-cell-editor-shell">
     <form action={action} className="timeline-cell-editor" onKeyDown={onKeyDown}>
@@ -85,7 +84,7 @@ export function BalanceTimelineEditor({
       <label className="sr-only" htmlFor={`balance-${account.id}-${column.date}`}>Balance for {account.name} on {column.label}</label>
       <input id={`balance-${account.id}-${column.date}`} name="balance" type="text" inputMode="decimal" pattern="^-?\d+(\.\d{1,2})?$" value={draftBalance} onChange={(event) => onBalanceChange(event.target.value)} aria-invalid={Boolean(state.fieldErrors.balance)} autoFocus disabled={disableEditor} />
       <label className="sr-only" htmlFor={`status-${account.id}-${column.date}`}>Status for {account.name} on {column.label}</label>
-      {column.isFuture ? <>
+      {!column.canConfirm ? <>
         <input id={`status-${account.id}-${column.date}`} className="timeline-status-readonly" type="text" value="Projected" disabled readOnly aria-disabled="true" />
         <input type="hidden" name="status" value="planned" />
       </> : <InvestmentDropdown id={`status-${account.id}-${column.date}`} name="status" value={draftStatus} options={timelineStatusOptions} onChange={(value) => onStatusChange(value)} disabled={disableEditor} floating floatingMinWidth={200} />}
@@ -99,20 +98,20 @@ export function BalanceTimelineEditor({
       </label>
       <div className="timeline-cell-editor-actions">
         <button className="account-primary-button" type="submit" disabled={disableEditor}>{pending ? "Saving…" : "Save"}</button>
-        {!column.isFuture ? <button className="account-secondary-button" type="submit" form={confirmFormId} disabled={disableEditor} aria-label="Confirm and save balance">{pending ? "Saving…" : "Confirm"}</button> : null}
+        {column.canConfirm ? <button className="account-secondary-button" type="button" disabled={disableEditor} aria-label="Confirm and save balance" onClick={(event) => {
+          const form = event.currentTarget.form;
+          if (!form || !form.reportValidity()) return;
+          const data = new FormData(form);
+          data.set("status", "actual");
+          startTransition(() => action(data));
+        }}>{pending ? "Saving…" : "Confirm"}</button> : null}
         <button className="account-secondary-button" type="button" onClick={onCancel} disabled={disableEditor}>Cancel</button>
       </div>
       {state.fieldErrors.balance ? <span className="timeline-cell-error" role="alert">{state.fieldErrors.balance}</span> : null}
       {state.fieldErrors.note ? <span className="timeline-cell-error" role="alert">{state.fieldErrors.note}</span> : null}
+      {!state.ok && state.message ? <span className="timeline-cell-error" role="alert">{state.message}</span> : null}
       {noteState.message ? <span className={`timeline-cell-message ${noteState.ok ? "is-success" : "is-error"}`} role={noteState.ok ? "status" : "alert"}>{noteState.message}</span> : null}
     </form>
-    {!column.isFuture ? <form id={confirmFormId} action={action} className="timeline-cell-confirm-form">
-      <input type="hidden" name="accountId" value={account.id} />
-      <input type="hidden" name="asOf" value={column.date} />
-      <input type="hidden" name="balance" value={draftBalance} />
-      <input type="hidden" name="status" value="actual" />
-      <input type="hidden" name="note" value={draftNote} />
-    </form> : null}
     <form id={noteFormId} action={noteAction} className="timeline-cell-note-form">
       <input type="hidden" name="accountId" value={account.id} />
       <input type="hidden" name="asOf" value={column.date} />

@@ -15,7 +15,7 @@ async function withCashFlowRepository<T>(callback: (repository: ReturnType<typeo
 }
 
 const safeObservedBalanceErrors = new Set([
-  "Observed balance can only be recorded for today or an earlier payday.",
+  "Observed balances become available two days before payday.",
   "Observed balance date must match a Cash Flow payday.",
   "Payday checks require exactly one active account included in available cash.",
   "Payday check account must be the sole account included in available cash.",

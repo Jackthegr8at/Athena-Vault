@@ -1,5 +1,6 @@
 import {
   accountKindLabel,
+  canRecordCashFlowPaydayBalance,
   accountTimelineDedicatedOtherSectionKeys,
   accountTimelineSectionForAccount,
   accountTimelineSectionKeyForCustomTypeLabel,
@@ -17,8 +18,8 @@ import {
 } from "@athena/database/account-timeline";
 import type { AccountTimelineSectionKey, PeriodState, SnapshotStatus } from "@athena/database/account-timeline";
 import type { AccountContributionRuleView } from "@athena/database";
-import { ACCOUNTS_PAGE_HELP_CONTENT, type AccountsPageHelpActionId, type PageHelpSnapshot } from "../components/page-help-content";
 import { selectAccountTimelineWindow } from "@athena/database/account-timeline";
+import { ACCOUNTS_PAGE_HELP_CONTENT, type AccountsPageHelpActionId, type PageHelpSnapshot } from "../components/page-help-content";
 import { formatSignedMoneyMinor } from "../../lib/format-money";
 
 export interface AccountTimelinePresentationInput {
@@ -62,6 +63,7 @@ export interface TimelineColumnPresentation {
   readonly selected: boolean;
   readonly isPastOrCurrent: boolean;
   readonly isFuture: boolean;
+  readonly canConfirm: boolean;
 }
 
 export type TimelineDeltaTone = "favorable" | "unfavorable" | "neutral";
@@ -301,6 +303,7 @@ export function buildAccountsPresentation(
       selected: date === selectedDate,
       isPastOrCurrent: date <= options.todayIso,
       isFuture,
+      canConfirm: !isFuture || canRecordCashFlowPaydayBalance(date, options.todayIso),
     };
   });
   const columns = allColumns.slice(window.start, window.end);

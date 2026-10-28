@@ -165,6 +165,18 @@ describe("account timeline presentation", () => {
     ]);
   });
 
+  it("allows tomorrow’s payday confirmation without changing its Projected time label", () => {
+    const early = buildAccountsPresentation(timeline, { todayIso: "2026-08-18", selectedDate: "2026-08-19", futurePeriods: 2 });
+    expect(early.columns.find((column) => column.date === "2026-08-19")).toMatchObject({ isFuture: true, canConfirm: true, stateLabel: "Projected", isPastOrCurrent: false });
+    expect(early.columns.find((column) => column.date === "2026-09-02")?.canConfirm).toBe(false);
+    const locked = buildAccountsPresentation(timeline, { todayIso: "2026-08-17", selectedDate: "2026-08-19" });
+    expect(locked.columns.find((column) => column.date === "2026-08-19")?.canConfirm).toBe(true);
+    const tooEarly = buildAccountsPresentation(timeline, { todayIso: "2026-08-16", selectedDate: "2026-08-19" });
+    expect(tooEarly.columns.find((column) => column.date === "2026-08-19")?.canConfirm).toBe(false);
+    const current = buildAccountsPresentation(timeline, { todayIso: "2026-08-19", selectedDate: "2026-08-19" });
+    expect(current.columns.find((column) => column.date === "2026-08-19")?.canConfirm).toBe(true);
+  });
+
   it("keeps liquid totals separate from credit and investment balances", () => {
     const result = buildAccountsPresentation(timeline, { todayIso: "2026-08-05", selectedDate: "2026-08-05" });
     expect(result.selectedLiquidTotalMinor).toBe(12500);

@@ -83,6 +83,10 @@ function assertSafeMinorUnits(value: number, label: string, allowZero = true): v
   }
 }
 
+function assertSignedBalance(value: number): void {
+  if (!Number.isSafeInteger(value)) throw new RangeError("Actual anchor balance must be a safe integer.");
+}
+
 function parseIsoDate(value: string, label: string): Date {
   if (!isoDatePattern.test(value)) throw new RangeError(`${label} must be a valid ISO date.`);
   const parsed = new Date(`${value}T00:00:00Z`);
@@ -197,7 +201,7 @@ export function projectAnnualBudget(input: AnnualBudgetProjectionInput): AnnualB
   assertDateRange(input.forecastStart, input.forecastEnd);
   parseIsoDate(input.anchor.asOf, "Actual anchor date");
   if (input.anchor.asOf > input.forecastStart) throw new RangeError("Actual anchor must be on or before forecast start.");
-  assertSafeMinorUnits(input.anchor.balanceMinor, "Actual anchor balance");
+  assertSignedBalance(input.anchor.balanceMinor);
 
   for (const contribution of input.contributions) {
     if (!contribution.id.trim()) throw new RangeError("Contribution ID is required.");
@@ -287,7 +291,7 @@ export function applyAnnualBudgetEventsToTimeline<T extends { readonly asOf: str
   events: readonly Pick<AnnualBudgetProjectionEvent, "date" | "kind" | "amountMinor">[],
 ): readonly T[] {
   parseIsoDate(anchor.asOf, "Actual anchor date");
-  assertSafeMinorUnits(anchor.balanceMinor, "Actual anchor balance");
+  assertSignedBalance(anchor.balanceMinor);
   for (const snapshot of snapshots) assertIsoDate(snapshot.asOf, "Snapshot date");
   let eventIndex = 0;
   let adjustmentMinor = 0;

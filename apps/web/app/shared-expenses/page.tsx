@@ -22,22 +22,22 @@ function firstValue(value: string | string[] | undefined): string | undefined {
 
 export default async function ProjectsPage({ searchParams }: { readonly searchParams?: Promise<ProjectsSearchParams> }) {
   const params = searchParams ? await searchParams : {};
-  const { allProjects, pageHelpSeen } = await withAuthenticatedPageDatabase(async (database, user) => {
-    const [allProjects, pageHelpSeen] = await Promise.all([
-      createSharedProjectsRepository(database).listProjects(user.owner.id),
+  const selectedYear = parseProjectYear(firstValue(params.year));
+  const status = parseProjectStatus(firstValue(params.status));
+  const { allProjects, filteredProjects, pageHelpSeen } = await withAuthenticatedPageDatabase(async (database, user) => {
+    const repository = createSharedProjectsRepository(database);
+    const [allProjects, filteredProjects, pageHelpSeen] = await Promise.all([
+      repository.listProjectMetadata(user.owner.id),
+      repository.listProjects(user.owner.id, {
+        ...(selectedYear === null ? {} : { projectYear: selectedYear }),
+        ...(status === "all" ? {} : { archived: status === "archived" }),
+      }),
       hasPageHelpSeen(database, user, PROJECTS_PAGE_HELP_CONTENT.pageId),
     ]);
-    return { allProjects, pageHelpSeen };
+    return { allProjects, filteredProjects, pageHelpSeen };
   }, { requireTwoFactor: true });
   const currentYear = Number(toTorontoDateIso().slice(0, 4));
   const years = availableProjectYears(allProjects, currentYear);
-  const selectedYear = parseProjectYear(firstValue(params.year));
-  const status = parseProjectStatus(firstValue(params.status));
-  const filteredProjects = allProjects.filter((project) => {
-    const matchesYear = selectedYear === null || project.projectYear === selectedYear;
-    const matchesStatus = status === "all" || (status === "archived" ? project.archivedAt !== null : project.archivedAt === null);
-    return matchesYear && matchesStatus;
-  });
   const projectsHelp = {
     content: PROJECTS_PAGE_HELP_CONTENT,
     snapshot: buildProjectsHelpSnapshot({ projects: allProjects }),

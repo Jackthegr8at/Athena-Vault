@@ -13,6 +13,7 @@ import {
   cashFlowPaydayChecks,
   cashFlowPeriods,
   institutions,
+  recurringCashFlowSeries,
   recurringTransactions,
   transfers,
 } from "../drizzle-schema";
@@ -37,6 +38,8 @@ import {
 import type { AccountProjectionPreloadedData, CashFlowEndingBalancesPeriod, TimelineExtensionResult, TimelineDatabase } from "./shared";
 
 import { isUniqueViolation, requireOwnerText, accountBalanceNoteView, accountContributionRuleSchedule, loadCashFlowProjectionPeriods, loadContributionRules, upsertAccountBalanceNote, cashFlowEndingBalancesByAccountAndPayDate, recalculateAccountProjection, assertAccountTimelineSnapshotEditable, assertAccountTimelineStatusAllowed, OWNER_WRITE_CHUNK_SIZE } from "./shared";
+
+import { syncGeneratedRecurringOccurrences } from "./cash-flow";
 
 export interface AccountBalanceView {
   readonly id: string;
@@ -1188,6 +1191,16 @@ export function createAccountTimelineRepository(db: Database) {
         }
         if (periods.length === 0) return { throughDate, periodsCreated: 0, snapshotsCreated: 0 };
         await tx.insert(cashFlowPeriods).values(periods);
+
+        const activeSeries = await tx.select({ id: recurringCashFlowSeries.id }).from(recurringCashFlowSeries)
+          .where(and(eq(recurringCashFlowSeries.ownerId, ownerId), eq(recurringCashFlowSeries.state, "active")));
+        const generationStart = [periods[0]!.startsOn, toTorontoDateIso()].sort().at(-1)!;
+        const generationEnd = periods.at(-1)!.endsOn;
+        if (generationStart <= generationEnd) {
+          for (const series of activeSeries) {
+            await syncGeneratedRecurringOccurrences(tx, ownerId, series.id, generationStart, generationEnd, { preserveExistingRows: true });
+          }
+        }
 
         const ownerAccounts = await tx.select({ id: accounts.id, currency: accounts.currency })
           .from(accounts)

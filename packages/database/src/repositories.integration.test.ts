@@ -1101,7 +1101,26 @@ describe.skipIf(!database)("recurring Cash Flow series repository", () => {
         previousEndsOn: "2026-05-31",
         effectiveFrom: "2026-06-07",
         versionNote: null,
-      })).rejects.toThrow("future occurrence");
+      })).rejects.toThrow("today or later");
+      const today = toTorontoDateIso();
+      const priorPayday = addIsoDays(today, -14);
+      const todaySeries = await repository.createRecurringSeries(recurringOwnerA, {
+        name: "Synthetic current payday", kind: "income", accountId: recurringAccountA,
+        amountMinor: 1000, frequency: "biweekly", startsOn: priorPayday,
+        nextOccurrenceOn: priorPayday, endsOn: null, note: null,
+      });
+      await repository.generateRecurringOccurrences(recurringOwnerA, todaySeries.id, { fromDate: today, throughDate: today });
+      await repository.changeRecurringSeriesVersion(recurringOwnerA, {
+        seriesId: todaySeries.id, name: "Synthetic current payday", kind: "income", accountId: recurringAccountA,
+        amountMinor: 1200, frequency: "biweekly", startsOn: today, nextOccurrenceOn: today,
+        endsOn: addIsoDays(today, 28), note: null, previousEndsOn: priorPayday, effectiveFrom: today, versionNote: null,
+      });
+      const todayRows = await tx.select({ amountMinor: transactions.amountMinor, status: transactions.status })
+        .from(transactions).where(and(eq(transactions.ownerId, recurringOwnerA), eq(transactions.recurringSeriesId, todaySeries.id), eq(transactions.scheduledOccurrenceOn, today)));
+      expect(todayRows).toEqual([{ amountMinor: 1200, status: "planned" }]);
+      const futureRows = await tx.select({ amountMinor: transactions.amountMinor, status: transactions.status })
+        .from(transactions).where(and(eq(transactions.ownerId, recurringOwnerA), eq(transactions.recurringSeriesId, todaySeries.id), eq(transactions.scheduledOccurrenceOn, addIsoDays(today, 14))));
+      expect(futureRows).toEqual([{ amountMinor: 1200, status: "planned" }]);
       expect(await repository.listRecurringSeries(recurringOwnerB)).toEqual([]);
       await expect(repository.listRecurringSeries(recurringOwnerB, { includeHistory: true })).resolves.toEqual([]);
       await expect(repository.generateRecurringOccurrences(recurringOwnerB, created.id, { fromDate: "2099-01-10", throughDate: "2099-02-28" })).rejects.toThrow("not found");

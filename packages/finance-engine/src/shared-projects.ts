@@ -92,16 +92,23 @@ export function deriveSharedProjectPaymentStatus(paidMinor: number, shareMinor: 
   return "partial";
 }
 
-export function calculateSharedProjectFinance(input: SharedProjectFinanceInput): SharedProjectFinanceResult {
-  const totalExpensesMinor = sumMinorUnits(input.expenses.map((expense) => calculateSharedProjectExpenseTotalMinor(expense.quantity, expense.amountMinor)), "Expense total");
-  const participantCount = input.participants.length;
+/** Same authoritative summary arithmetic for detailed rows and compact database aggregates. */
+export function calculateSharedProjectFinanceSummary(input: {
+  readonly totalExpensesMinor: number;
+  readonly participantCount: number;
+  readonly receivedFromOthersMinor: number;
+  readonly ownerParticipates: boolean;
+}): SharedProjectFinanceSummary {
+  const { totalExpensesMinor, participantCount, receivedFromOthersMinor } = input;
+  assertSafeNonNegative(totalExpensesMinor, "Expense total");
+  assertSafeNonNegative(participantCount, "Participant count");
+  assertSafeNonNegative(receivedFromOthersMinor, "Paid amount");
   const splitCount = participantCount + (input.ownerParticipates ? 1 : 0);
-  const receivedFromOthersMinor = sumMinorUnits(input.participants.map((participant) => participant.paidMinor), "Paid amount");
+  assertSafeNonNegative(splitCount, "Split count");
   const netCashResultMinor = toSafeNumber(BigInt(receivedFromOthersMinor) - BigInt(totalExpensesMinor), "Net cash result");
 
   if (splitCount === 0) {
     return {
-      summary: {
         totalExpensesMinor,
         participantCount,
         splitCount,
@@ -114,8 +121,6 @@ export function calculateSharedProjectFinance(input: SharedProjectFinanceInput):
         roundingDifferenceMinor: null,
         netCashResultMinor,
         canCalculate: false,
-      },
-      participants: [],
     };
   }
 
@@ -126,7 +131,6 @@ export function calculateSharedProjectFinance(input: SharedProjectFinanceInput):
   const roundingDifferenceMinor = toSafeNumber(BigInt(sharePerPersonMinor) * BigInt(splitCount) - BigInt(totalExpensesMinor), "Rounding difference");
 
   return {
-    summary: {
       totalExpensesMinor,
       participantCount,
       splitCount,
@@ -139,8 +143,20 @@ export function calculateSharedProjectFinance(input: SharedProjectFinanceInput):
       roundingDifferenceMinor,
       netCashResultMinor,
       canCalculate: true,
-    },
-    participants: input.participants.map((participant) => {
+  };
+}
+
+export function calculateSharedProjectFinance(input: SharedProjectFinanceInput): SharedProjectFinanceResult {
+  const summary = calculateSharedProjectFinanceSummary({
+    totalExpensesMinor: sumMinorUnits(input.expenses.map((expense) => calculateSharedProjectExpenseTotalMinor(expense.quantity, expense.amountMinor)), "Expense total"),
+    participantCount: input.participants.length,
+    receivedFromOthersMinor: sumMinorUnits(input.participants.map((participant) => participant.paidMinor), "Paid amount"),
+    ownerParticipates: input.ownerParticipates,
+  });
+  const sharePerPersonMinor = summary.sharePerPersonMinor;
+  return {
+    summary,
+    participants: sharePerPersonMinor === null ? [] : input.participants.map((participant) => {
       const paidMinor = participant.paidMinor;
       const status = deriveSharedProjectPaymentStatus(paidMinor, sharePerPersonMinor);
       const difference = sharePerPersonMinor - paidMinor;

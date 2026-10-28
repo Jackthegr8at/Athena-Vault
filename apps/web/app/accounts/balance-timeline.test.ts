@@ -14,7 +14,7 @@ const actionMocks = vi.hoisted(() => {
     recalculateProjectionsAction: vi.fn(async () => idleState),
     reorderAccountsAction: vi.fn(async () => idleState),
     updateAccountBalanceNoteAction: vi.fn(async () => idleState),
-    upsertBalanceSnapshotAction: vi.fn(async () => idleState),
+    upsertBalanceSnapshotAction: vi.fn(async (_previousState: typeof idleState, _formData: FormData) => idleState),
   };
 });
 
@@ -27,7 +27,7 @@ import { ActionNotification } from "../components/action-notification";
 import { BalanceTimeline, inlineEditKey, inlineEditKeyboardAction } from "./balance-timeline";
 import { buildAccountsPresentation, type AccountTimelinePresentationInput } from "./presentation";
 
-function timelinePresentation(firstAccountName = "Account A", accountAIncludedInAvailableCash = false, firstAccountId = "account-a") {
+function timelinePresentation(firstAccountName = "Account A", accountAIncludedInAvailableCash = false, firstAccountId = "account-a", todayIso = "2026-09-13", selectedDate = "2026-09-02") {
   const accounts: AccountTimelinePresentationInput["accounts"] = [
     {
       id: firstAccountId,
@@ -59,7 +59,7 @@ function timelinePresentation(firstAccountName = "Account A", accountAIncludedIn
   ];
   return buildAccountsPresentation(
     { paydays: ["2026-09-02", "2026-09-16"], accounts },
-    { todayIso: "2026-09-14", selectedDate: "2026-09-02" },
+    { todayIso, selectedDate },
   );
 }
 
@@ -160,6 +160,52 @@ describe("timeline cell editor keyboard contract", () => {
     expect(readonlyStatus?.getAttribute("aria-disabled")).toBe("true");
     expect(projectedEditor?.querySelector('input[type="hidden"][name="status"][value="planned"]')).not.toBeNull();
     expect(projectedEditor?.querySelector('button[aria-label="Confirm and save balance"]')).toBeNull();
+  });
+
+  it.each(["2026-10-26", "2026-10-27"])("submits a negative generated credit balance as Confirmed on %s", async (todayIso) => {
+    localStorage.clear();
+    actionMocks.upsertBalanceSnapshotAction.mockClear();
+    const presentation = buildAccountsPresentation({ paydays: ["2026-10-14", "2026-10-28"], accounts: [{
+      id: "credit-account", name: "Test credit card", institution: "Test bank", kind: "credit", customTypeLabel: null,
+      isActive: true, includeInAvailableCash: false,
+      snapshots: [{ id: "generated-credit", asOf: "2026-10-28", balanceMinor: -12345, status: "planned", isGenerated: true }],
+    }] }, { todayIso, selectedDate: "2026-10-28" });
+    await dom.render(React.createElement(BalanceTimeline, { presentation, showArchived: false }));
+    await click(dom.get<HTMLButtonElement>('button[aria-label^="Edit Test credit card balance on Oct 28"]'));
+    const confirm = document.body.querySelector<HTMLButtonElement>('button[aria-label="Confirm and save balance"]')!;
+    await act(async () => {
+      const enter = new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true });
+      confirm.dispatchEvent(enter);
+      expect(enter.defaultPrevented).toBe(false);
+    });
+    await click(confirm);
+    expect(actionMocks.upsertBalanceSnapshotAction).toHaveBeenCalledOnce();
+    const submitted = actionMocks.upsertBalanceSnapshotAction.mock.calls[0]![1];
+    expect(submitted.get("balance")).toBe("-123.45");
+    expect(submitted.get("status")).toBe("actual");
+    expect(submitted.get("asOf")).toBe("2026-10-28");
+  });
+
+  it("offers both individual and period confirmation one day before payday", async () => {
+    localStorage.clear();
+    await dom.render(React.createElement(BalanceTimeline, { presentation: timelinePresentation("Account A", false, "account-a", "2026-09-15", "2026-09-16"), showArchived: false }));
+    expect(dom.get<HTMLFormElement>(".timeline-confirm-form").querySelector<HTMLInputElement>('input[name="asOf"]')?.value).toBe("2026-09-16");
+    expect(dom.container.textContent).toContain("Payday balances can be confirmed up to two days early.");
+    const row = dom.get<HTMLTableRowElement>("tbody tr:not(.timeline-group-row):not(.timeline-total-row)");
+    await click(row.querySelectorAll<HTMLButtonElement>(".timeline-cell-button")[1]!);
+    const editor = document.body.querySelector('[role="dialog"].timeline-cell-editor-popover');
+    expect(editor?.querySelector('button[aria-label="Confirm and save balance"]')).not.toBeNull();
+    expect(editor?.querySelector<HTMLInputElement>('input[name="asOf"]')?.value).toBe("2026-09-16");
+  });
+
+  it("keeps the editor open and shows a rejected confirmation beside the amount", async () => {
+    actionMocks.upsertBalanceSnapshotAction.mockResolvedValueOnce({ ok: false, message: "We couldn't save the account change. Try again.", fieldErrors: {} });
+    await dom.render(React.createElement(BalanceTimeline, { presentation: timelinePresentation(), showArchived: false }));
+    const row = dom.get<HTMLTableRowElement>("tbody tr:not(.timeline-group-row):not(.timeline-total-row)");
+    await click(row.querySelector<HTMLButtonElement>(".timeline-cell-button")!);
+    await click(document.body.querySelector<HTMLButtonElement>('button[aria-label="Confirm and save balance"]')!);
+    const editor = document.body.querySelector('[role="dialog"].timeline-cell-editor-popover');
+    expect(editor?.querySelector('[role="alert"]')?.textContent).toContain("We couldn't save the account change.");
   });
 
   it("exposes confirmation actions and accessible notification states through rendered UI", async () => {

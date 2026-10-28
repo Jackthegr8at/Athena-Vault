@@ -4,6 +4,8 @@ import {
   ACCOUNT_TIMELINE_SOURCE_STATUS_BOUNDARY,
   accountGroupForKind,
   accountKindLabel,
+  canRecordCashFlowPaydayBalance,
+  cashFlowPaydayCheckUnlockDate,
   accountTimelineDedicatedOtherSectionKeys,
   accountTimelineSectionForAccount,
   accountTimelineSectionKeyForCustomTypeLabel,
@@ -18,6 +20,28 @@ import {
 } from "./account-timeline";
 
 const paydays = ["2026-06-10", "2026-06-24", "2026-07-08", "2026-07-22", "2026-08-05"];
+
+describe("payday check early entry", () => {
+  it.each([
+    ["2026-10-14", "2026-10-11", false],
+    ["2026-10-14", "2026-10-12", true],
+    ["2026-10-14", "2026-10-13", true],
+    ["2026-10-14", "2026-10-14", true],
+    ["2026-10-14", "2026-10-15", true],
+    ["2027-01-01", "2026-12-31", true],
+    ["2028-03-01", "2028-02-29", true],
+    ["2026-03-09", "2026-03-08", true],
+    ["2026-11-02", "2026-11-01", true],
+  ])("allows %s on Toronto date %s: %s", (payDate, todayIso, allowed) => {
+    expect(canRecordCashFlowPaydayBalance(payDate, todayIso)).toBe(allowed);
+  });
+
+  it("opens at midnight two Toronto days before payday", () => {
+    expect(cashFlowPaydayCheckUnlockDate("2026-10-14")).toBe("2026-10-12");
+    expect(canRecordCashFlowPaydayBalance("2026-10-14", toTorontoDateIso(new Date("2026-10-12T03:59:59Z")))).toBe(false);
+    expect(canRecordCashFlowPaydayBalance("2026-10-14", toTorontoDateIso(new Date("2026-10-12T04:00:00Z")))).toBe(true);
+  });
+});
 
 describe("account taxonomy", () => {
   it("keeps liquid, credit, and investment group boundaries explicit", () => {

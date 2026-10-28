@@ -88,6 +88,7 @@ interface Fixture {
   readonly sessions: Map<string, { readonly authUserId: string; readonly expiresAt: Date; readonly revoked: boolean }>;
   readonly repository: {
     readonly listProjects: ReturnType<typeof vi.fn>;
+    readonly listProjectMetadata: ReturnType<typeof vi.fn>;
     readonly getProject: ReturnType<typeof vi.fn>;
     readonly updateProject: ReturnType<typeof vi.fn>;
   };
@@ -176,7 +177,7 @@ function createFixture(): Fixture {
     project.view.note = input.note;
   });
 
-  return { projects, sessions, repository: { listProjects, getProject, updateProject } };
+  return { projects, sessions, repository: { listProjects, listProjectMetadata: listProjects, getProject, updateProject } };
 }
 
 function formData(values: Record<string, string>): FormData {
@@ -219,7 +220,7 @@ describe("two-user authenticated web boundary", () => {
     const page = await ProjectsPage({ searchParams: Promise.resolve({}) });
     const listProps = (page as unknown as { readonly props: { readonly children: { readonly props: { readonly projects: readonly { readonly id: string }[] } } } }).props.children.props;
     expect(listProps.projects.map((project) => project.id)).toEqual([projectAId]);
-    expect(fixture.repository.listProjects).toHaveBeenCalledWith(ownerA.id);
+    expect(fixture.repository.listProjects).toHaveBeenCalledWith(ownerA.id, { archived: false });
 
     await expect(loadProjectWorkspace(projectBId, "project-workspace")).resolves.toBeNull();
     expect(fixture.repository.getProject).toHaveBeenCalledWith(ownerA.id, projectBId);

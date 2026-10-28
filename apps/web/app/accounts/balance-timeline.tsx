@@ -358,7 +358,7 @@ export function BalanceTimeline({ presentation, showArchived, headingId = "accou
     setEditingSession((session) => session + 1);
     setEditingKey(inlineEditKey(account.id, column.date));
     setDraftBalance(amountInput(cell.balanceMinor));
-    setDraftStatus(column.isFuture ? "planned" : "actual");
+    setDraftStatus(column.canConfirm && cell.status === "actual" ? "actual" : column.isFuture ? "planned" : "actual");
     setDraftNote(cell.note ?? "");
   };
 
@@ -395,6 +395,8 @@ export function BalanceTimeline({ presentation, showArchived, headingId = "accou
   };
 
   const handleEditorKeyDown = (event: KeyboardEvent<HTMLFormElement>) => {
+    // Let buttons activate their own Save/Confirm/note action on Enter.
+    if (event.key === "Enter" && event.target instanceof HTMLButtonElement) return;
     const action = inlineEditKeyboardAction(event.key, event.shiftKey);
     if (action === "cancel") {
       event.preventDefault();
@@ -427,8 +429,8 @@ export function BalanceTimeline({ presentation, showArchived, headingId = "accou
     <PeriodNavigation presentation={presentation} showArchived={showArchived} />
     <AccountOrdering presentation={presentation} />
     <div className="timeline-toolbar">
-      <span className="timeline-toolbar-note">Past and current values default to Confirmed. Future values default to Projected.</span>
-      {selectedColumn && !selectedColumn.isFuture ? <form action={confirmAction} className="timeline-confirm-form">
+      <span className="timeline-toolbar-note">Past and current values default to Confirmed. Future values default to Projected.{selectedColumn?.isFuture && selectedColumn.canConfirm ? " Payday balances can be confirmed up to two days early." : ""}</span>
+      {selectedColumn?.canConfirm ? <form action={confirmAction} className="timeline-confirm-form">
         <input type="hidden" name="asOf" value={selectedColumn.date} />
         <button className="account-secondary-button" type="submit" disabled={confirmPending}>{confirmPending ? "Confirming…" : "Confirm selected period"}</button>
       </form> : null}

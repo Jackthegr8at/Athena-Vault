@@ -95,6 +95,11 @@ main() {
     exit 2
   fi
 
+  if ! command -v openssl >/dev/null 2>&1; then
+    printf 'secret-scan: required tool "openssl" is not installed\n' >&2
+    exit 2
+  fi
+
   if [[ ! -f "$allowlist" ]]; then
     printf 'secret-scan: allowlist not found: %s\n' "$allowlist" >&2
     exit 2
@@ -132,9 +137,9 @@ main() {
   trap cleanup EXIT
 
   # Synthetic high-entropy GitHub-shaped canary in a non-allowed path.
-  # Generate it from shell expansions so the full token is not present in this file.
+  # Generate it at runtime so the full token is not present in this file.
   local canary_suffix canary
-  canary_suffix="$(printf '%s ' {a..z} {0..9} | tr -d ' ')"
+  canary_suffix="$(openssl rand -hex 18)"
   canary="ghp_${canary_suffix}"
   printf '%s\n' "$canary" > "$tmp_canary_dir/canary.txt"
 

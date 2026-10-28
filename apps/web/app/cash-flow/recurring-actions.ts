@@ -86,7 +86,7 @@ function safeRepositoryMessage(error: unknown): string {
     "Recurring transfers require two different source and destination accounts.",
     "Recurring occurrence transfer not found.",
     "Recurring occurrence transaction not found.",
-    "A new recurring version must begin on a future occurrence.",
+    "A new recurring version must begin today or later.",
     "The current recurring version cannot be deleted; create a new version instead.",
     "A recurring series must keep at least one version.",
     "This recurring version has protected Cash Flow rows or active occurrence overrides and cannot be deleted.",

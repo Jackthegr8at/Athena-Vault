@@ -2,7 +2,7 @@
 
 import { useActionState, useEffect, useState, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
-import type { SalaryYearView } from "@athena/database";
+import type { SalaryYearSummaryView, SalaryYearView } from "@athena/database";
 import {
   createFinalizedSalaryYearAction,
   createSalarySnapshotAction,
@@ -57,12 +57,13 @@ export interface SalaryYearPresentation {
 }
 
 interface SalariesManagerProps {
-  readonly years: readonly SalaryYearPresentation[];
+  readonly years: readonly SalaryYearSummaryView[];
   readonly selectedYear: SalaryYearPresentation | null;
   readonly availableYears: readonly number[];
   readonly selectedTaxYear: number;
   readonly currentTaxYear: number;
   readonly preferenceScope?: string;
+  readonly hasRrqHistory?: boolean;
 }
 
 function useRrqVisibility(scope: string | undefined, defaultVisible: boolean) {
@@ -492,7 +493,7 @@ function SnapshotTimeline({ year, showRrq }: { readonly year: SalaryYearPresenta
   </>;
 }
 
-function HistoricalIncomeRow({ year, previous }: { readonly year: SalaryYearPresentation; readonly previous: number | null }) {
+function HistoricalIncomeRow({ year, previous }: { readonly year: SalaryYearSummaryView; readonly previous: number | null }) {
   const [state, action, pending] = useActionState(updateFinalFederalSalaryYearAction, initialSalaryActionState);
   useRefreshAfterSuccess(state);
   const value = year.finalFederalMinor ?? 0;
@@ -516,7 +517,7 @@ function HistoricalIncomeRow({ year, previous }: { readonly year: SalaryYearPres
   </tr>;
 }
 
-function HistoricalIncome({ years, currentTaxYear }: { readonly years: readonly SalaryYearPresentation[]; readonly currentTaxYear: number }) {
+function HistoricalIncome({ years, currentTaxYear }: { readonly years: readonly SalaryYearSummaryView[]; readonly currentTaxYear: number }) {
   const finalizedYears = years.filter((year) => year.status === "finalized" && year.finalFederalMinor !== null).sort((left, right) => left.taxYear - right.taxYear);
   const currentYear = years.find((year) => year.taxYear === currentTaxYear) ?? null;
   const chartYears = currentYear && !finalizedYears.some((year) => year.id === currentYear.id)
@@ -546,8 +547,9 @@ function FinalizationForm({ year, state, action, pending }: { readonly year: Sal
   </form>;
 }
 
-export function SalariesManager({ years, selectedYear, availableYears, selectedTaxYear, currentTaxYear, preferenceScope }: SalariesManagerProps) {
-  const defaultRrqVisible = years.some((year) => year.snapshots.some((snapshot) => snapshot.rrqContributionYtdMinor !== null));
+export function SalariesManager({ years, selectedYear, availableYears, selectedTaxYear, currentTaxYear, preferenceScope, hasRrqHistory }: SalariesManagerProps) {
+  // Legacy full-detail callers remain supported; the page sends an explicit all-years flag.
+  const defaultRrqVisible = hasRrqHistory ?? years.some((year) => "snapshots" in year && (year as SalaryYearPresentation).snapshots.some((snapshot) => snapshot.rrqContributionYtdMinor !== null));
   const [showRrq, toggleRrq] = useRrqVisibility(preferenceScope, defaultRrqVisible);
   const [showYearEditor, setShowYearEditor] = useState(false);
   const [showSnapshotForm, setShowSnapshotForm] = useState(false);

@@ -60,30 +60,19 @@ function yearPresentation(year: SalaryYearView): SalaryYearPresentation {
   };
 }
 
-function availableYears(years: readonly SalaryYearPresentation[], currentYear: number): readonly number[] {
-  const firstYear = Math.min(currentYear - 2, ...years.map((year) => year.taxYear));
-  return Array.from({ length: currentYear + 2 - firstYear }, (_, index) => firstYear + index);
-}
-
-function selectedYear(value: string | undefined, years: readonly number[], currentYear: number): number {
-  const parsed = Number(value);
-  return Number.isInteger(parsed) && years.includes(parsed) ? parsed : currentYear;
-}
-
 export default async function SalariesPage({ searchParams }: { readonly searchParams?: Promise<SalariesSearchParams> }) {
   preload("/brand/back_7.png", { as: "image" });
   const params = searchParams ? await searchParams : {};
-  const { years, pageHelpSeen, preferenceScope } = await withAuthenticatedPageDatabase(async (database, user) => {
-    const [years, pageHelpSeen] = await Promise.all([
-      createSalaryTrackingRepository(database).listByOwner(user.owner.id),
+  const currentYear = Number(toTorontoDateIso().slice(0, 4));
+  const { data, pageHelpSeen, preferenceScope } = await withAuthenticatedPageDatabase(async (database, user) => {
+    const [data, pageHelpSeen] = await Promise.all([
+      createSalaryTrackingRepository(database).getPageData(user.owner.id, { currentTaxYear: currentYear, requestedTaxYear: Number(firstValue(params.year)) }),
       hasPageHelpSeen(database, user, SALARIES_PAGE_HELP_CONTENT.pageId),
     ]);
-    return { years: years.map(yearPresentation), pageHelpSeen, preferenceScope: user.authUserId };
+    return { data, pageHelpSeen, preferenceScope: user.authUserId };
   }, { requireTwoFactor: true });
-  const currentYear = Number(toTorontoDateIso().slice(0, 4));
-  const yearsForSelector = availableYears(years, currentYear);
-  const taxYear = selectedYear(firstValue(params.year), yearsForSelector, currentYear);
-  const selected = years.find((year) => year.taxYear === taxYear) ?? null;
+  const { years, availableYears: yearsForSelector, selectedTaxYear: taxYear, hasRrqHistory } = data;
+  const selected = data.selectedYear ? yearPresentation(data.selectedYear) : null;
   const salariesHelp = {
     content: SALARIES_PAGE_HELP_CONTENT,
     snapshot: buildSalariesHelpSnapshot({
@@ -99,6 +88,6 @@ export default async function SalariesPage({ searchParams }: { readonly searchPa
   };
 
   return <ModulePage active="Salaries" mainClassName="salaries-page editorial-page-art" eyebrow="Income tracking" title="Salaries" subtitle="A private gross-income ledger for biweekly pay, year-end projections, and finalized federal history." help={salariesHelp} pageHelpSeen={pageHelpSeen}>
-    <SalariesManager preferenceScope={preferenceScope} years={years} selectedYear={selected} availableYears={yearsForSelector} selectedTaxYear={taxYear} currentTaxYear={currentYear} />
+    <SalariesManager preferenceScope={preferenceScope} years={years} selectedYear={selected} availableYears={yearsForSelector} selectedTaxYear={taxYear} currentTaxYear={currentYear} hasRrqHistory={hasRrqHistory} />
   </ModulePage>;
 }

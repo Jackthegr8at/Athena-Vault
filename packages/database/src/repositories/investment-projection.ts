@@ -1,5 +1,6 @@
 import { and, asc, eq, inArray, lte, sql } from "drizzle-orm";
 import type { Database } from "../client";
+import { groupRowsBy } from "../group-rows";
 import {
   money,
   prepareInvestmentContributionEvents,
@@ -234,6 +235,15 @@ export interface InvestmentProjectionProjectView extends InvestmentProjectionPro
 }
 
 
+export interface InvestmentProjectionListItemView extends InvestmentProjectionProjectSummaryView {
+  readonly rates: readonly InvestmentProjectionRateView[];
+  readonly accountScheduleCount?: number;
+}
+
+export interface InvestmentProjectionSummaryPageData extends Omit<InvestmentProjectionPageData, "projects"> {
+  readonly projects: readonly InvestmentProjectionListItemView[];
+}
+
 export interface InvestmentProjectionPageData {
   readonly asOf: string;
   readonly availableAccounts: readonly InvestmentProjectionAvailableAccountView[];
@@ -454,41 +464,7 @@ interface ProjectionContributionRule {
   readonly isEnabled: boolean;
 }
 
-interface ProjectionRequestContext {
-  readonly cashFlowSources: readonly InvestmentCashFlowSeriesSource[];
-  readonly cashFlowAccounts: readonly CashFlowAccountView[];
-  readonly rulesByAccount: ReadonlyMap<string, readonly ProjectionContributionRule[]>;
-}
-
-async function loadProjectionRequestContext(
-  db: TimelineDatabase,
-  ownerId: string,
-  asOfIso: string,
-): Promise<ProjectionRequestContext> {
-  const [cashFlowSources, cashFlowAccounts, rulesByAccount] = await Promise.all([
-    listInvestmentCashFlowSources(db, ownerId),
-    listInvestmentCashFlowAccounts(db, ownerId),
-    loadContributionRules(db, ownerId, undefined, asOfIso),
-  ]);
-  return { cashFlowSources, cashFlowAccounts, rulesByAccount };
-}
-
-
-async function listProjectionAccounts(
-  db: TimelineDatabase,
-  ownerId: string,
-  asOfIso: string,
-  context: ProjectionRequestContext,
-  accountIds?: readonly string[],
-  activeOnly = false,
-  horizonYears = defaultInvestmentProjectionHorizonYears,
-): Promise<readonly InvestmentProjectionAvailableAccountView[]> {
-  if (accountIds && accountIds.length === 0) return [];
-  const accountWhere = and(
-    eq(investmentAccounts.ownerId, ownerId),
-    ...(activeOnly ? [eq(investmentAccounts.isActive, true)] : []),
-    ...(accountIds ? [inArray(investmentAccounts.id, accountIds)] : []),
-  );
+async function loadProjectionAccountBalances(db: TimelineDatabase, ownerId: string, asOfIso: string) {
   const accountRows = await db.select({
     id: investmentAccounts.id,
     name: investmentAccounts.name,
@@ -497,7 +473,7 @@ async function listProjectionAccounts(
     isActive: investmentAccounts.isActive,
     linkedAccountId: investmentAccounts.accountId,
   }).from(investmentAccounts)
-    .where(accountWhere)
+    .where(eq(investmentAccounts.ownerId, ownerId))
     .orderBy(asc(investmentAccounts.name), asc(investmentAccounts.id));
   const accountRowIds = accountRows.map((account) => account.id);
   const snapshots = accountRowIds.length === 0 ? [] : await (() => {
@@ -524,12 +500,52 @@ async function listProjectionAccounts(
       .orderBy(asc(ranked.investmentAccountId));
   })();
   const latestByAccount = new Map(snapshots.map((snapshot) => [snapshot.investmentAccountId, snapshot] as const));
+  return { accountRows, latestByAccount };
+}
+
+interface ProjectionRequestContext {
+  readonly cashFlowSources: readonly InvestmentCashFlowSeriesSource[];
+  readonly cashFlowAccounts: readonly CashFlowAccountView[];
+  readonly rulesByAccount: ReadonlyMap<string, readonly ProjectionContributionRule[]>;
+  readonly balances: Awaited<ReturnType<typeof loadProjectionAccountBalances>>;
+  readonly resolvedAccounts: Map<string, InvestmentProjectionAvailableAccountView>;
+}
+
+async function loadProjectionRequestContext(
+  db: TimelineDatabase,
+  ownerId: string,
+  asOfIso: string,
+): Promise<ProjectionRequestContext> {
+  const [cashFlowSources, cashFlowAccounts, rulesByAccount, balances] = await Promise.all([
+    listInvestmentCashFlowSources(db, ownerId),
+    listInvestmentCashFlowAccounts(db, ownerId),
+    loadContributionRules(db, ownerId, undefined, asOfIso),
+    loadProjectionAccountBalances(db, ownerId, asOfIso),
+  ]);
+  return { cashFlowSources, cashFlowAccounts, rulesByAccount, balances, resolvedAccounts: new Map() };
+}
+
+
+async function listProjectionAccounts(
+  asOfIso: string,
+  context: ProjectionRequestContext,
+  accountIds?: readonly string[],
+  activeOnly = false,
+  horizonYears = defaultInvestmentProjectionHorizonYears,
+): Promise<readonly InvestmentProjectionAvailableAccountView[]> {
+  if (accountIds && accountIds.length === 0) return [];
+  const selectedIds = accountIds ? new Set(accountIds) : null;
+  const accountRows = context.balances.accountRows.filter((account) => (!activeOnly || account.isActive) && (!selectedIds || selectedIds.has(account.id)));
+  const latestByAccount = context.balances.latestByAccount;
   const { cashFlowSources, cashFlowAccounts, rulesByAccount } = context;
   const effectiveCashFlowLinks = new Map(accountRows.map((account) => {
     const resolution = inferInvestmentCashFlowDestination(account.name, account.linkedAccountId, cashFlowAccounts, cashFlowSources);
     return [account.id, resolution] as const;
   }));
   return accountRows.map((account) => {
+    const key = `${account.id}:${horizonYears}`;
+    const cached = context.resolvedAccounts.get(key);
+    if (cached) return cached;
     const latest = latestByAccount.get(account.id);
     const cashFlowLink = effectiveCashFlowLinks.get(account.id) ?? { accountId: null, source: "none" as const };
     const prefillCandidates = (cashFlowLink.accountId ? (rulesByAccount.get(cashFlowLink.accountId) ?? []) : [])
@@ -549,7 +565,7 @@ async function listProjectionAccounts(
       horizonYears,
       sources: cashFlowSources,
     });
-    return {
+    const view: InvestmentProjectionAvailableAccountView = {
       ...account,
       cashFlowAccountId: cashFlowLink.accountId,
       cashFlowLinkSource: cashFlowLink.source,
@@ -561,6 +577,8 @@ async function listProjectionAccounts(
       cashFlowEvents: cashFlowResolution.events,
       cashFlowTransferOutEvents: cashFlowResolution.transferOutEvents,
     };
+    context.resolvedAccounts.set(key, view);
+    return view;
   });
 }
 
@@ -649,7 +667,7 @@ async function resolveLegacyProjectionSchedules(
   existing: ReadonlyMap<string, InvestmentProjectionAccountScheduleInput> = new Map(),
 ): Promise<readonly InvestmentProjectionAccountScheduleInput[]> {
   const context = await loadProjectionRequestContext(db, ownerId, asOfIso);
-  const accounts = await listProjectionAccounts(db, ownerId, asOfIso, context, accountIds);
+  const accounts = await listProjectionAccounts(asOfIso, context, accountIds);
   const accountsById = new Map(accounts.map((account) => [account.id, account] as const));
   return accountIds.map((investmentAccountId, displayOrder) => {
     const saved = existing.get(investmentAccountId);
@@ -671,46 +689,52 @@ async function resolveLegacyProjectionSchedules(
 }
 
 
+async function loadProjectionProjectBatch(db: TimelineDatabase, ownerId: string, ids?: readonly string[]) {
+  const projects = await db.select().from(investmentProjectionProjects)
+    .where(and(eq(investmentProjectionProjects.ownerId, ownerId), ...(ids ? [inArray(investmentProjectionProjects.id, ids)] : [])))
+    .orderBy(asc(investmentProjectionProjects.name), asc(investmentProjectionProjects.id));
+  const projectIds = projects.map((project) => project.id);
+  const [links, rates, schedules] = projectIds.length === 0 ? [[], [], []] : await Promise.all([
+    db.select().from(investmentProjectionProjectAccounts)
+      .where(and(eq(investmentProjectionProjectAccounts.ownerId, ownerId), inArray(investmentProjectionProjectAccounts.projectId, projectIds)))
+      .orderBy(asc(investmentProjectionProjectAccounts.displayOrder), asc(investmentProjectionProjectAccounts.id)),
+    db.select().from(investmentProjectionProjectRates)
+      .where(and(eq(investmentProjectionProjectRates.ownerId, ownerId), inArray(investmentProjectionProjectRates.projectId, projectIds)))
+      .orderBy(asc(investmentProjectionProjectRates.displayOrder), asc(investmentProjectionProjectRates.id)),
+    db.select().from(investmentProjectionProjectAccountSchedules)
+      .where(and(eq(investmentProjectionProjectAccountSchedules.ownerId, ownerId), inArray(investmentProjectionProjectAccountSchedules.projectId, projectIds))),
+  ]);
+  const scheduleIds = schedules.map((schedule) => schedule.id);
+  const overrides = scheduleIds.length === 0 ? [] : await db.select({
+    id: investmentProjectionProjectAccountScheduleOverrides.id, scheduleId: investmentProjectionProjectAccountScheduleOverrides.scheduleId,
+    year: investmentProjectionProjectAccountScheduleOverrides.calendarYear, amountMinor: investmentProjectionProjectAccountScheduleOverrides.amountMinor,
+  }).from(investmentProjectionProjectAccountScheduleOverrides)
+    .where(and(eq(investmentProjectionProjectAccountScheduleOverrides.ownerId, ownerId), inArray(investmentProjectionProjectAccountScheduleOverrides.scheduleId, scheduleIds)))
+    .orderBy(asc(investmentProjectionProjectAccountScheduleOverrides.calendarYear), asc(investmentProjectionProjectAccountScheduleOverrides.id));
+  return {
+    projects, byId: new Map(projects.map((project) => [project.id, project])),
+    links: groupRowsBy(links, (row) => row.projectId), rates: groupRowsBy(rates, (row) => row.projectId),
+    schedules: groupRowsBy(schedules, (row) => row.projectId), overrides: groupRowsBy(overrides, (row) => row.scheduleId),
+  };
+}
+
 async function readProjectionProject(
   db: TimelineDatabase,
   ownerId: string,
   projectId: string,
   asOfIso: string,
   context: ProjectionRequestContext,
+  preloaded?: Awaited<ReturnType<typeof loadProjectionProjectBatch>>,
+  summaryOnly = false,
 ): Promise<InvestmentProjectionProjectView | null> {
-  const [project] = await db.select({
-    id: investmentProjectionProjects.id,
-    name: investmentProjectionProjects.name,
-    notes: investmentProjectionProjects.notes,
-    mode: investmentProjectionProjects.mode,
-    manualStartingAmountMinor: investmentProjectionProjects.manualStartingAmountMinor,
-    horizonYears: investmentProjectionProjects.horizonYears,
-    compoundingPeriodsPerYear: investmentProjectionProjects.compoundingPeriodsPerYear,
-    createdAt: investmentProjectionProjects.createdAt,
-    updatedAt: investmentProjectionProjects.updatedAt,
-  }).from(investmentProjectionProjects)
-    .where(and(eq(investmentProjectionProjects.ownerId, ownerId), eq(investmentProjectionProjects.id, projectId)))
-    .limit(1);
+  const data = preloaded ?? await loadProjectionProjectBatch(db, ownerId, [projectId]);
+  const project = data.byId.get(projectId);
   if (!project) return null;
   const mode: InvestmentProjectionProjectMode = project.mode === "calculator" ? "calculator" : "portfolio";
-  const [accountLinks, rateRows, scheduleRows] = await Promise.all([
-    db.select({ id: investmentProjectionProjectAccounts.id, investmentAccountId: investmentProjectionProjectAccounts.investmentAccountId, displayOrder: investmentProjectionProjectAccounts.displayOrder })
-      .from(investmentProjectionProjectAccounts)
-      .where(and(eq(investmentProjectionProjectAccounts.ownerId, ownerId), eq(investmentProjectionProjectAccounts.projectId, projectId)))
-      .orderBy(asc(investmentProjectionProjectAccounts.displayOrder), asc(investmentProjectionProjectAccounts.id)),
-    db.select({ id: investmentProjectionProjectRates.id, rateBps: investmentProjectionProjectRates.rateBps, displayOrder: investmentProjectionProjectRates.displayOrder })
-      .from(investmentProjectionProjectRates)
-      .where(and(eq(investmentProjectionProjectRates.ownerId, ownerId), eq(investmentProjectionProjectRates.projectId, projectId)))
-      .orderBy(asc(investmentProjectionProjectRates.displayOrder), asc(investmentProjectionProjectRates.id)),
-    db.select({ id: investmentProjectionProjectAccountSchedules.id, projectAccountId: investmentProjectionProjectAccountSchedules.projectAccountId, frequency: investmentProjectionProjectAccountSchedules.frequency, baseContributionMinor: investmentProjectionProjectAccountSchedules.baseContributionMinor, annualIncreaseBps: investmentProjectionProjectAccountSchedules.annualIncreaseBps, annualIncreaseMode: investmentProjectionProjectAccountSchedules.annualIncreaseMode, annualIncreaseMinor: investmentProjectionProjectAccountSchedules.annualIncreaseMinor, contributionSource: investmentProjectionProjectAccountSchedules.contributionSource })
-      .from(investmentProjectionProjectAccountSchedules)
-      .where(and(eq(investmentProjectionProjectAccountSchedules.ownerId, ownerId), eq(investmentProjectionProjectAccountSchedules.projectId, projectId))),
-  ]);
-  const scheduleIds = scheduleRows.map((schedule) => schedule.id);
-  const overrideRows = scheduleIds.length === 0 ? [] : await db.select({ id: investmentProjectionProjectAccountScheduleOverrides.id, scheduleId: investmentProjectionProjectAccountScheduleOverrides.scheduleId, year: investmentProjectionProjectAccountScheduleOverrides.calendarYear, amountMinor: investmentProjectionProjectAccountScheduleOverrides.amountMinor })
-    .from(investmentProjectionProjectAccountScheduleOverrides)
-    .where(and(eq(investmentProjectionProjectAccountScheduleOverrides.ownerId, ownerId), inArray(investmentProjectionProjectAccountScheduleOverrides.scheduleId, scheduleIds)))
-    .orderBy(asc(investmentProjectionProjectAccountScheduleOverrides.calendarYear), asc(investmentProjectionProjectAccountScheduleOverrides.id));
+  const accountLinks = data.links.get(projectId) ?? [];
+  const rateRows = data.rates.get(projectId) ?? [];
+  const scheduleRows = data.schedules.get(projectId) ?? [];
+  const overrideRows = scheduleRows.flatMap((schedule) => data.overrides.get(schedule.id) ?? []);
   const overridesBySchedule = new Map<string, InvestmentProjectionAnnualOverrideView[]>();
   for (const override of overrideRows) {
     const list = overridesBySchedule.get(override.scheduleId) ?? [];
@@ -719,7 +743,7 @@ async function readProjectionProject(
   }
   const scheduleByProjectAccountId = new Map(scheduleRows.map((schedule) => [schedule.projectAccountId, schedule] as const));
   const selectedAccounts = mode === "portfolio" ? accountLinks : [];
-  const accounts = await listProjectionAccounts(db, ownerId, asOfIso, context, selectedAccounts.map((link) => link.investmentAccountId), false, project.horizonYears);
+  const accounts = await listProjectionAccounts(asOfIso, context, selectedAccounts.map((link) => link.investmentAccountId), false, project.horizonYears);
   const accountsById = new Map(accounts.map((account) => [account.id, account]));
   const warnings: string[] = [];
   if (mode === "calculator" && accountLinks.length > 0) warnings.push("Calculator project contains unexpected account links; they were ignored.");
@@ -788,14 +812,14 @@ async function readProjectionProject(
   const contributionSummaryAccounts = portfolioAccountInputs.flatMap((account, index) => projectAccounts[index]?.schedule
     ? [{ accountId: account.accountId, schedule: account.schedule, contributionEvents: account.contributionEvents }]
     : []);
-  const annualContributionSummary: readonly InvestmentProjectionAnnualContributionView[] = mode === "portfolio"
+  const annualContributionSummary: readonly InvestmentProjectionAnnualContributionView[] = mode === "portfolio" && !summaryOnly
     ? summarizeInvestmentAnnualContributions({
       baselineDate: asOfIso,
       years: project.horizonYears,
       accounts: contributionSummaryAccounts,
     }, preparedContributionEvents)
     : [];
-  const scenarios = rates.map((rate) => {
+  const scenarios = (summaryOnly ? rates.slice(0, 1) : rates).map((rate) => {
     if (mode === "calculator") {
       const points = projectInvestmentCalculator({ initialValue: money(startingBalanceMinor), annualRateBps: rate.rateBps, years: project.horizonYears, compoundingPeriodsPerYear: project.compoundingPeriodsPerYear });
       return {
@@ -847,11 +871,8 @@ async function readProjectionProject(
 export function createInvestmentProjectionRepository(db: Database) {
   async function listProjects(ownerId: string, asOfIso = toTorontoDateIso(), context?: ProjectionRequestContext): Promise<readonly InvestmentProjectionProjectView[]> {
     const resolvedContext = context ?? await loadProjectionRequestContext(db, ownerId, asOfIso);
-    const rows = await db.select({ id: investmentProjectionProjects.id })
-      .from(investmentProjectionProjects)
-      .where(eq(investmentProjectionProjects.ownerId, ownerId))
-      .orderBy(asc(investmentProjectionProjects.name), asc(investmentProjectionProjects.id));
-    const projects = await Promise.all(rows.map((row) => readProjectionProject(db, ownerId, row.id, asOfIso, resolvedContext)));
+    const batch = await loadProjectionProjectBatch(db, ownerId);
+    const projects = await Promise.all(batch.projects.map((row) => readProjectionProject(db, ownerId, row.id, asOfIso, resolvedContext, batch)));
     return projects.filter((project): project is InvestmentProjectionProjectView => project !== null);
   }
 
@@ -896,10 +917,24 @@ export function createInvestmentProjectionRepository(db: Database) {
   }
 
   return {
+    async getSummaryPageData(ownerId: string, asOfIso = toTorontoDateIso()): Promise<InvestmentProjectionSummaryPageData> {
+      const context = await loadProjectionRequestContext(db, ownerId, asOfIso);
+      const [availableAccounts, batch] = await Promise.all([
+        listProjectionAccounts(asOfIso, context, undefined, true),
+        loadProjectionProjectBatch(db, ownerId),
+      ]);
+      const projects = await Promise.all(batch.projects.map(async (row): Promise<InvestmentProjectionListItemView> => {
+        const project = await readProjectionProject(db, ownerId, row.id, asOfIso, context, batch, true);
+        if (!project) throw new Error("Projection summary is unavailable.");
+        const { id, name, notes, createdAt, updatedAt, mode, manualStartingAmountMinor, horizonYears, baselineDate, accountCount, rateBps, startingBalanceMinor, endingBalanceMinor, warningCount, rates } = project;
+        return { id, name, notes, createdAt, updatedAt, mode, manualStartingAmountMinor, horizonYears, baselineDate, accountCount, rateBps, startingBalanceMinor, endingBalanceMinor, warningCount, rates, accountScheduleCount: project.accountSchedules.length };
+      }));
+      return { asOf: asOfIso, availableAccounts, cashFlowAccounts: context.cashFlowAccounts, projects };
+    },
     async getPageData(ownerId: string, asOfIso = toTorontoDateIso()): Promise<InvestmentProjectionPageData> {
       const context = await loadProjectionRequestContext(db, ownerId, asOfIso);
       const [availableAccounts, projects] = await Promise.all([
-        listProjectionAccounts(db, ownerId, asOfIso, context, undefined, true),
+        listProjectionAccounts(asOfIso, context, undefined, true),
         listProjects(ownerId, asOfIso, context),
       ]);
       return { asOf: asOfIso, availableAccounts, cashFlowAccounts: context.cashFlowAccounts, projects };
@@ -908,7 +943,7 @@ export function createInvestmentProjectionRepository(db: Database) {
       const uniqueIds = [...new Set(accountIds)];
       await assertSelectedAccounts(db, ownerId, uniqueIds);
       const context = await loadProjectionRequestContext(db, ownerId, asOfIso);
-      const accounts = await listProjectionAccounts(db, ownerId, asOfIso, context, uniqueIds, true);
+      const accounts = await listProjectionAccounts(asOfIso, context, uniqueIds, true);
       const accountsById = new Map(accounts.map((account) => [account.id, account] as const));
       return uniqueIds.map((investmentAccountId, displayOrder) => {
         const account = accountsById.get(investmentAccountId);

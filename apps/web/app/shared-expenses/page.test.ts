@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { SharedProjectListView, SharedProjectView } from "@athena/database";
 
 const mocks = vi.hoisted(() => ({
-  repository: { listProjects: vi.fn(), getProject: vi.fn() },
+  repository: { listProjects: vi.fn(), listProjectMetadata: vi.fn(), getProject: vi.fn() },
   pageHelpRepository: { hasSeen: vi.fn(async () => true) },
   createPageHelpRepository: vi.fn(),
   createSharedProjectsRepository: vi.fn(),
@@ -58,6 +58,7 @@ describe("Projects routes", () => {
     mocks.createPageHelpRepository.mockReturnValue(mocks.pageHelpRepository);
     mocks.createSharedProjectsRepository.mockReturnValue(mocks.repository);
     mocks.repository.listProjects.mockResolvedValue([]);
+    mocks.repository.listProjectMetadata.mockResolvedValue([]);
     mocks.repository.getProject.mockResolvedValue(null);
   });
 
@@ -71,15 +72,17 @@ describe("Projects routes", () => {
   });
 
   it("loads and filters the list through the authenticated owner", async () => {
-    mocks.repository.listProjects.mockResolvedValue([
+    mocks.repository.listProjectMetadata.mockResolvedValue([
       listProject(),
       listProject({ id: "00000000-0000-0000-0000-000000000011", name: "Archived cabin", archivedAt: new Date("2026-08-11") }),
       listProject({ id: "00000000-0000-0000-0000-000000000012", name: "Other year", projectYear: 2025 }),
     ]);
+    mocks.repository.listProjects.mockResolvedValue([listProject({ name: "Archived cabin", archivedAt: new Date("2026-08-11") })]);
     const page = await ProjectsPage({ searchParams: Promise.resolve({ year: "2026", status: "archived" }) });
     expect(mocks.owner).toHaveBeenCalledOnce();
     expect(mocks.createSharedProjectsRepository).toHaveBeenCalledWith({});
-    expect(mocks.repository.listProjects).toHaveBeenCalledWith(ownerId);
+    expect(mocks.repository.listProjectMetadata).toHaveBeenCalledWith(ownerId);
+    expect(mocks.repository.listProjects).toHaveBeenCalledWith(ownerId, { projectYear: 2026, archived: true });
     const manager = (page as unknown as { readonly props: { readonly children: { readonly props: { readonly projects: readonly SharedProjectListView[]; readonly totalProjectCount: number; readonly status: string; readonly selectedYear: number | null } } } }).props.children.props;
     expect(manager.projects).toHaveLength(1);
     expect(manager.totalProjectCount).toBe(3);

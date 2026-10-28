@@ -11,6 +11,7 @@ import {
   type InvestmentQuoteSource,
 } from "@athena/finance-engine";
 import type { Database } from "../client";
+import { groupRowsBy } from "../group-rows";
 import {
   accounts,
   auditEvents,
@@ -246,10 +247,8 @@ export function createInvestmentHoldingsRepository(db: Database) {
         .where(eq(investmentFxRates.ownerId, ownerId))
         .orderBy(desc(investmentFxRates.effectiveOn), asc(investmentFxRates.id));
 
-      const transactionsByHolding = new Map<string, typeof transactionRows>();
-      for (const row of transactionRows) transactionsByHolding.set(row.holdingId, [...(transactionsByHolding.get(row.holdingId) ?? []), row]);
-      const pricesByHolding = new Map<string, typeof priceRows>();
-      for (const row of priceRows) pricesByHolding.set(row.holdingId, [...(pricesByHolding.get(row.holdingId) ?? []), row]);
+      const transactionsByHolding = groupRowsBy(transactionRows, (row) => row.holdingId);
+      const pricesByHolding = groupRowsBy(priceRows, (row) => row.holdingId);
       const fxInputs = fxRows.map(fxInput);
       const holdingsByAccount = new Map<string, InvestmentHoldingView[]>();
       for (const holding of holdingRows) {
@@ -272,7 +271,9 @@ export function createInvestmentHoldingsRepository(db: Database) {
           transactions: transactions.map(transactionView),
           valuation,
         };
-        holdingsByAccount.set(holding.accountId, [...(holdingsByAccount.get(holding.accountId) ?? []), view]);
+        const accountHoldings = holdingsByAccount.get(holding.accountId);
+        if (accountHoldings) accountHoldings.push(view);
+        else holdingsByAccount.set(holding.accountId, [view]);
       }
 
       const accountData = accountRows.map((account) => {

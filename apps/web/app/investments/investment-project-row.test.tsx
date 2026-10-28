@@ -42,7 +42,7 @@ type DialogState = { readonly kind: "edit" | "delete"; readonly projectName: str
 
 function RowsWithDialog() {
   const [dialog, setDialog] = useState<DialogState | null>(null);
-  const openDialog = (kind: DialogState["kind"]) => (selected: InvestmentProjectionProjectView) => setDialog({ kind, projectName: selected.name });
+  const openDialog = (kind: DialogState["kind"]) => (selected: Pick<InvestmentProjectionProjectView, "name">) => setDialog({ kind, projectName: selected.name });
   return <>
     <table>
       <tbody>

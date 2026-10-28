@@ -17,7 +17,7 @@ import { useDeferredDetails } from "./use-deferred-details";
 import { isRecurringDetails, isExcludedDetails } from "./deferred-detail-types";
 import { expandCashFlowRecurringRangeOptions, type CashFlowRecurringRangeSegment } from "./recurring-range-options";
 import { recurringSeriesHref } from "./recurring-manager";
-import { periodPositionLabel, periodStateLabel } from "@athena/database/account-timeline";
+import { canRecordCashFlowPaydayBalance, cashFlowPaydayCheckUnlockDate, periodPositionLabel, periodStateLabel } from "@athena/database/account-timeline";
 import { formatMoneyInputMinor, formatMoneyMinor, formatSignedMoneyMinor } from "../../lib/format-money";
 
 const dollars = (minor: number) => formatMoneyMinor(minor);
@@ -168,8 +168,9 @@ function CashFlowPaydayCheck({ accountOptions, accountId, payDate, todayIso, pro
   const noteFormId = `cash-flow-payday-note-${accountId ?? "none"}-${payDate}`;
   const noteFieldId = `cash-flow-payday-note-field-${accountId ?? "none"}-${payDate}`;
   const hasSavedNote = Boolean(note?.trim());
-  const isPastOrCurrent = payDate <= todayIso;
-  const variance = account && isPastOrCurrent ? cashFlowPaydayVariance(projectedAtPaydayMinor, observedBalanceMinor) : null;
+  const canRecordBalance = canRecordCashFlowPaydayBalance(payDate, todayIso);
+  const isEarlyEntry = canRecordBalance && payDate > todayIso;
+  const variance = account && canRecordBalance ? cashFlowPaydayVariance(projectedAtPaydayMinor, observedBalanceMinor) : null;
   const confirmReset = () => {
     const formData = new FormData();
     formData.set("accountId", account?.id ?? "");
@@ -200,8 +201,9 @@ function CashFlowPaydayCheck({ accountOptions, accountId, payDate, todayIso, pro
     </div>
     <div id="cash-flow-payday-check-details" className={`cash-flow-payday-check-details${detailsOpen ? " is-open" : ""}`}>
     {!account ? <p className="cash-flow-payday-check-guidance">Mark exactly one active account as Included in available cash to use payday checks.</p>
-      : !isPastOrCurrent ? <p className="cash-flow-payday-check-guidance">Observed balances become available when {displayDate(payDate)} is current.</p>
+      : !canRecordBalance ? <p className="cash-flow-payday-check-guidance">Observed balances become available on {displayDate(cashFlowPaydayCheckUnlockDate(payDate))}, two days before payday.</p>
         : <>
+          {isEarlyEntry ? <p className="cash-flow-payday-check-guidance">Early entry for the upcoming payday. This balance is recorded for {displayDate(payDate)}.</p> : null}
           <div className="cash-flow-payday-check-grid">
             <div className="cash-flow-payday-check-column cash-flow-payday-check-projected">
               <small>Projected at payday</small>

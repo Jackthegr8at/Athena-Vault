@@ -7,7 +7,7 @@ import {
   type RrqContributionTrackerView,
   type RrqYearLimitsInput,
 } from "@athena/finance-engine";
-import { and, asc, desc, eq } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, isNotNull, sql } from "drizzle-orm";
 import type { Database } from "./client";
 import { auditEvents, cashFlowPeriods, rrqYearLimitOverrides, rrqYearLimits, salarySnapshots, salaryYears } from "./drizzle-schema";
 
@@ -83,6 +83,18 @@ export interface SalaryYearView {
   readonly provincialProjectedYearEndMinor: number | null;
   readonly federalVarianceToBaseMinor: number | null;
   readonly rrqContributionTracker: RrqContributionTrackerView;
+}
+
+export type SalaryYearSummaryView = Pick<SalaryYearView,
+  "id" | "taxYear" | "status" | "finalFederalMinor" | "federalCumulativeMinor" | "federalProjectedYearEndMinor"
+>;
+
+export interface SalaryPageData {
+  readonly years: readonly SalaryYearSummaryView[];
+  readonly selectedYear: SalaryYearView | null;
+  readonly selectedTaxYear: number;
+  readonly availableYears: readonly number[];
+  readonly hasRrqHistory: boolean;
 }
 
 function assertOwnerId(ownerId: string): void {
@@ -358,6 +370,53 @@ async function audit(
 
 export function createSalaryTrackingRepository(db: Database) {
   return {
+    async getPageData(ownerId: string, options: { readonly currentTaxYear: number; readonly requestedTaxYear?: number }): Promise<SalaryPageData> {
+      assertOwnerId(ownerId);
+      assertTaxYear(options.currentTaxYear);
+      const [yearRows, paydays] = await Promise.all([
+        db.select().from(salaryYears).where(eq(salaryYears.ownerId, ownerId)).orderBy(desc(salaryYears.taxYear), desc(salaryYears.id)),
+        ownerPaydays(db, ownerId),
+      ]);
+      const firstYear = Math.min(options.currentTaxYear - 2, ...yearRows.map((year) => year.taxYear));
+      const availableYears = Array.from({ length: options.currentTaxYear + 2 - firstYear }, (_, index) => firstYear + index);
+      const selectedTaxYear = options.requestedTaxYear !== undefined && availableYears.includes(options.requestedTaxYear)
+        ? options.requestedTaxYear : options.currentTaxYear;
+      const selected = yearRows.find((year) => year.taxYear === selectedTaxYear);
+      const ranked = db.$with("salary_page_latest").as(db.select({
+        salaryYearId: salarySnapshots.salaryYearId,
+        federalCumulativeMinor: salarySnapshots.federalCumulativeMinor,
+        completedPayNumber: salarySnapshots.completedPayNumber,
+        rank: sql<number>`row_number() over (partition by ${salarySnapshots.salaryYearId} order by ${salarySnapshots.snapshotOn} desc, ${salarySnapshots.id} desc)`.as("rank"),
+      }).from(salarySnapshots).where(eq(salarySnapshots.ownerId, ownerId)));
+      const [latestRows, rrqObservations, selectedRows, limitRows, overrideRows] = await Promise.all([
+        yearRows.length === 0 ? [] : db.with(ranked).select({ salaryYearId: ranked.salaryYearId, federalCumulativeMinor: ranked.federalCumulativeMinor, completedPayNumber: ranked.completedPayNumber })
+          .from(ranked).where(sql`${ranked.rank} = 1`),
+        yearRows.length === 0 ? [] : db.select({ id: salarySnapshots.id }).from(salarySnapshots)
+          .where(and(eq(salarySnapshots.ownerId, ownerId), inArray(salarySnapshots.salaryYearId, yearRows.map((year) => year.id)), isNotNull(salarySnapshots.rrqContributionYtdMinor))).limit(1),
+        !selected ? [] : db.select().from(salarySnapshots)
+          .where(and(eq(salarySnapshots.ownerId, ownerId), eq(salarySnapshots.salaryYearId, selected.id)))
+          .orderBy(asc(salarySnapshots.snapshotOn), asc(salarySnapshots.id)),
+        !selected ? [] : db.select().from(rrqYearLimits).where(eq(rrqYearLimits.taxYear, selectedTaxYear)),
+        !selected ? [] : db.select().from(rrqYearLimitOverrides)
+          .where(and(eq(rrqYearLimitOverrides.ownerId, ownerId), eq(rrqYearLimitOverrides.taxYear, selectedTaxYear))),
+      ]);
+      const latestByYear = new Map(latestRows.map((row) => [row.salaryYearId, row]));
+      const years = yearRows.map((year): SalaryYearSummaryView => {
+        const latest = latestByYear.get(year.id);
+        return {
+          id: year.id, taxYear: year.taxYear, status: year.status, finalFederalMinor: year.finalFederalMinor,
+          federalCumulativeMinor: latest?.federalCumulativeMinor ?? null,
+          federalProjectedYearEndMinor: year.finalFederalMinor ?? (latest ? projectSalaryYearEndMinor({
+            cumulativeMinor: latest.federalCumulativeMinor, completedPayNumber: latest.completedPayNumber,
+            totalPayPeriods: totalPayPeriods(year, anchorForYear(paydays, year.taxYear)),
+          }) : null),
+        };
+      });
+      return {
+        years, selectedTaxYear, availableYears, hasRrqHistory: rrqObservations.length > 0,
+        selectedYear: selected ? toYearView(selected, selectedRows, paydays, overrideRows[0] ? toRrqYearLimits(overrideRows[0]) : limitRows[0] ? toRrqYearLimits(limitRows[0]) : null) : null,
+      };
+    },
     async listByOwner(ownerId: string): Promise<readonly SalaryYearView[]> {
       return readYears(db, ownerId);
     },

@@ -39,6 +39,7 @@ import {
   type RecurringWeekdayAdjustment,
 } from "../recurring-cash-flow";
 import {
+  canRecordCashFlowPaydayBalance,
   toTorontoDateIso,
 } from "../account-timeline";
 
@@ -350,43 +351,6 @@ interface RemovedPlannedRecurringRecords {
   readonly transactionIds: readonly string[];
   readonly transferIds: readonly string[];
   readonly sourceReferenceCount: number;
-}
-
-
-async function removePlannedRecurringRecords(
-  tx: RecurringDatabase,
-  ownerId: string,
-  transactionIds: readonly string[],
-  transferIds: readonly string[],
-): Promise<RemovedPlannedRecurringRecords> {
-  const removableTransactions = transactionIds.length === 0 ? [] : await tx.select({ id: transactions.id }).from(transactions).where(and(
-    eq(transactions.ownerId, ownerId),
-    inArray(transactions.id, [...transactionIds]),
-    eq(transactions.status, "planned"),
-    eq(transactions.isGenerated, false),
-  ));
-  const removableTransfers = transferIds.length === 0 ? [] : await tx.select({ id: transfers.id }).from(transfers).where(and(
-    eq(transfers.ownerId, ownerId),
-    inArray(transfers.id, [...transferIds]),
-    eq(transfers.status, "planned"),
-    eq(transfers.isGenerated, false),
-  ));
-  const removedTransactionIds = removableTransactions.map((row) => row.id);
-  const removedTransferIds = removableTransfers.map((row) => row.id);
-  let sourceReferenceCount = 0;
-  if (removedTransactionIds.length > 0) {
-    const removedReferences = await tx.delete(sourceReferences).where(and(eq(sourceReferences.ownerId, ownerId), eq(sourceReferences.recordType, "transaction"), inArray(sourceReferences.recordId, removedTransactionIds))).returning({ id: sourceReferences.id });
-    sourceReferenceCount += removedReferences.length;
-    const deletedTransactions = await tx.delete(transactions).where(and(eq(transactions.ownerId, ownerId), inArray(transactions.id, removedTransactionIds))).returning({ id: transactions.id });
-    if (deletedTransactions.length !== removedTransactionIds.length) throw new Error("Recurring Cash Flow transactions could not be deleted.");
-  }
-  if (removedTransferIds.length > 0) {
-    const removedReferences = await tx.delete(sourceReferences).where(and(eq(sourceReferences.ownerId, ownerId), eq(sourceReferences.recordType, "transfer"), inArray(sourceReferences.recordId, removedTransferIds))).returning({ id: sourceReferences.id });
-    sourceReferenceCount += removedReferences.length;
-    const deletedTransfers = await tx.delete(transfers).where(and(eq(transfers.ownerId, ownerId), inArray(transfers.id, removedTransferIds))).returning({ id: transfers.id });
-    if (deletedTransfers.length !== removedTransferIds.length) throw new Error("Recurring Cash Flow transfers could not be deleted.");
-  }
-  return { transactionIds: removedTransactionIds, transferIds: removedTransferIds, sourceReferenceCount };
 }
 
 
@@ -2092,9 +2056,8 @@ export function createCashFlowRepository(db: Database) {
       const context = await loadRecurringContext(tx, ownerId, input.seriesId);
       await assertRecurringEndpoints(tx, ownerId, input);
       const todayIso = toTorontoDateIso();
-      const eligibleFutureOccurrence = addRecurringCashFlowDays(todayIso, 1);
-      if (input.effectiveFrom < eligibleFutureOccurrence) {
-        throw new Error("A new recurring version must begin on a future occurrence.");
+      if (input.effectiveFrom < todayIso) {
+        throw new Error("A new recurring version must begin today or later.");
       }
       if (context.series.state === "ended" && context.series.endedOn !== null && input.effectiveFrom > context.series.endedOn) {
         throw new Error("A new version cannot begin after the series ended.");
@@ -2139,28 +2102,16 @@ export function createCashFlowRepository(db: Database) {
         status: "planned",
       }).returning({ id: recurringTransactions.id });
       if (!replacement) throw new Error("Recurring replacement version could not be created.");
-      const obsoleteAfter = [todayIso, addRecurringCashFlowDays(input.previousEndsOn, 1)].sort().at(-1)!;
-      const [obsoleteTransactions, obsoleteTransfers] = await Promise.all([
-        tx.select({ id: transactions.id }).from(transactions).where(and(
-          eq(transactions.ownerId, ownerId),
-          eq(transactions.recurringSeriesId, input.seriesId),
-          eq(transactions.recurringTransactionId, prior.id),
-          eq(transactions.status, "planned"),
-          eq(transactions.isGenerated, false),
-          gte(transactions.transactionDate, obsoleteAfter),
-        )),
-        tx.select({ id: transfers.id }).from(transfers).where(and(
-          eq(transfers.ownerId, ownerId),
-          eq(transfers.recurringSeriesId, input.seriesId),
-          eq(transfers.recurringTransactionId, prior.id),
-          eq(transfers.status, "planned"),
-          eq(transfers.isGenerated, false),
-          gte(transfers.transferDate, obsoleteAfter),
-        )),
-      ]);
-      const removed = await removePlannedRecurringRecords(tx, ownerId, obsoleteTransactions.map((row) => row.id), obsoleteTransfers.map((row) => row.id));
-      const fromDate = addRecurringCashFlowDays(toTorontoDateIso(), 1);
-      const throughDate = await recurringFutureThroughDate(tx, ownerId, input.seriesId, fromDate, boundedEndsOn);
+      // Preserve non-generated rows and their provenance.
+      const removed: RemovedPlannedRecurringRecords = { transactionIds: [], transferIds: [], sourceReferenceCount: 0 };
+      const fromDate = todayIso;
+      const [latestPeriod] = await tx.select({ endsOn: cashFlowPeriods.endsOn }).from(cashFlowPeriods)
+        .where(eq(cashFlowPeriods.ownerId, ownerId))
+        .orderBy(desc(cashFlowPeriods.endsOn), desc(cashFlowPeriods.id))
+        .limit(1);
+      const timelineEnd = latestPeriod?.endsOn ?? fromDate;
+      const generationEnd = boundedEndsOn && boundedEndsOn < timelineEnd ? boundedEndsOn : timelineEnd;
+      const throughDate = await recurringFutureThroughDate(tx, ownerId, input.seriesId, fromDate, generationEnd);
       const generation = await syncGeneratedRecurringOccurrences(tx, ownerId, input.seriesId, fromDate, throughDate);
       await tx.insert(auditEvents).values({ ownerId, actorUserId: ownerId, action: "created", entityType: "recurring_version", entityId: replacement.id, metadata: { operation: "recurring_version_change", seriesId: input.seriesId, supersedesVersionId: prior.id, previousEndsOn: input.previousEndsOn, effectiveFrom: input.effectiveFrom, removedImportedTransactionIds: removed.transactionIds, removedImportedTransferIds: removed.transferIds, removedSourceReferenceCount: removed.sourceReferenceCount, insertedCount: generation.insertedCount, updatedCount: generation.updatedCount, deletedCount: generation.deletedCount, preservedCount: generation.preservedCount, affectedTransactionIds: generation.affectedTransactionIds, affectedTransferIds: generation.affectedTransferIds } });
       return input.seriesId;
@@ -3257,7 +3208,7 @@ async function requireCashFlowObservedBalanceContext(
   input: Pick<CashFlowObservedBalanceInput, "accountId" | "asOf">,
 ): Promise<{ readonly id: string; readonly currency: (typeof accounts.$inferSelect)["currency"] }> {
   const todayIso = toTorontoDateIso();
-  if (input.asOf > todayIso) throw new Error("Observed balance can only be recorded for today or an earlier payday.");
+  if (!canRecordCashFlowPaydayBalance(input.asOf, todayIso)) throw new Error("Observed balances become available two days before payday.");
   const [period] = await db.select({ id: cashFlowPeriods.id })
     .from(cashFlowPeriods)
     .where(and(eq(cashFlowPeriods.ownerId, ownerId), eq(cashFlowPeriods.payDate, input.asOf)))

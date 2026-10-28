@@ -22,7 +22,7 @@ Shared Expenses stores owner-scoped projects, participants, expense amounts, and
 
 ## Account timeline model
 
-Accounts and dated balance snapshots distinguish Actual data from Projected data. Account kinds include liquid, credit, loan, registered/unregistered investment, and other asset categories. Display labels and last-four metadata are not calculation inputs. Hidden-account preference affects presentation only; it does not remove an account from projections.
+Accounts and dated balance snapshots distinguish Actual data from Projected data. Payday balances can be confirmed from midnight two Toronto calendar days before an owner's payday; early entries retain the payday date. Account anchors may be signed safe integers, including negative credit balances. Account kinds include liquid, credit, loan, registered/unregistered investment, and other asset categories. Display labels and last-four metadata are not calculation inputs. Hidden-account preference affects presentation only; it does not remove an account from projections.
 
 ## REEI / RDSP holdings model
 

@@ -1,6 +1,7 @@
-import { calculateSharedProjectExpenseTotalMinor, calculateSharedProjectFinance, type SharedProjectPaymentStatus } from "@athena/finance-engine";
-import { and, asc, desc, eq, isNotNull, isNull } from "drizzle-orm";
+import { calculateSharedProjectExpenseTotalMinor, calculateSharedProjectFinance, calculateSharedProjectFinanceSummary, type SharedProjectPaymentStatus } from "@athena/finance-engine";
+import { and, asc, desc, eq, inArray, isNotNull, isNull, sql } from "drizzle-orm";
 import type { Database } from "./client";
+import { groupRowsBy } from "./group-rows";
 import { auditEvents, sharedProjectExpenses, sharedProjectParticipants, sharedProjects } from "./drizzle-schema";
 
 type ProjectQuery = Database;
@@ -301,13 +302,49 @@ function toProjectView(
 }
 
 function groupByProject<T extends { readonly projectId: string }>(rows: readonly T[]): Map<string, T[]> {
-  const grouped = new Map<string, T[]>();
-  for (const row of rows) grouped.set(row.projectId, [...(grouped.get(row.projectId) ?? []), row]);
-  return grouped;
+  return groupRowsBy(rows, (row) => row.projectId);
 }
 
 export function createSharedProjectsRepository(db: Database) {
   return {
+    /** Compact all-project summaries for navigation/help, not child record histories. */
+    async listProjectMetadata(ownerId: string): Promise<readonly SharedProjectListView[]> {
+      assertOwnerId(ownerId);
+      const [projects, expenseTotals, paymentTotals] = await Promise.all([
+        db.select().from(sharedProjects).where(eq(sharedProjects.ownerId, ownerId)).orderBy(desc(sharedProjects.projectYear), desc(sharedProjects.createdAt), desc(sharedProjects.id)),
+        db.select({
+          projectId: sharedProjectExpenses.projectId,
+          totalMinor: sql<string>`sum(${sharedProjectExpenses.quantity}::numeric * ${sharedProjectExpenses.amountMinor}::numeric)::text`,
+          valid: sql<boolean>`bool_and(${sharedProjectExpenses.quantity} > 0 and ${sharedProjectExpenses.amountMinor} > 0 and ${sharedProjectExpenses.amountMinor} <= 9007199254740991 and ${sharedProjectExpenses.quantity}::numeric * ${sharedProjectExpenses.amountMinor}::numeric <= 9007199254740991)`,
+        }).from(sharedProjectExpenses).where(eq(sharedProjectExpenses.ownerId, ownerId)).groupBy(sharedProjectExpenses.projectId),
+        db.select({
+          projectId: sharedProjectParticipants.projectId,
+          totalMinor: sql<string>`sum(${sharedProjectParticipants.paidMinor}::numeric)::text`,
+          count: sql<string>`count(*)::text`,
+          valid: sql<boolean>`bool_and(${sharedProjectParticipants.paidMinor} >= 0 and ${sharedProjectParticipants.paidMinor} <= 9007199254740991)`,
+        }).from(sharedProjectParticipants).where(eq(sharedProjectParticipants.ownerId, ownerId)).groupBy(sharedProjectParticipants.projectId),
+      ]);
+      const expensesByProject = new Map(expenseTotals.map((row) => [row.projectId, row]));
+      const paymentsByProject = new Map(paymentTotals.map((row) => [row.projectId, row]));
+      return projects.map((project) => {
+        const expense = expensesByProject.get(project.id);
+        const payments = paymentsByProject.get(project.id);
+        if (expense?.valid === false || payments?.valid === false) throw new RangeError("Project aggregates contain invalid financial rows.");
+        const summary = calculateSharedProjectFinanceSummary({
+          totalExpensesMinor: Number(expense?.totalMinor ?? 0),
+          participantCount: Number(payments?.count ?? 0),
+          receivedFromOthersMinor: Number(payments?.totalMinor ?? 0),
+          ownerParticipates: project.ownerParticipates,
+        });
+        return {
+          id: project.id, name: project.name, projectYear: project.projectYear, ownerParticipates: project.ownerParticipates,
+          note: project.note, archivedAt: project.archivedAt, createdAt: project.createdAt, updatedAt: project.updatedAt,
+          totalExpensesMinor: summary.totalExpensesMinor, receivedFromOthersMinor: summary.receivedFromOthersMinor,
+          outstandingMinor: summary.outstandingMinor, participantCount: summary.participantCount,
+          collectionStatus: collectionStatus(summary.totalExpensesMinor, summary),
+        };
+      });
+    },
     async listProjects(ownerId: string, options?: { readonly projectYear?: number; readonly archived?: boolean }): Promise<readonly SharedProjectListView[]> {
       assertOwnerId(ownerId);
       if (options?.projectYear !== undefined) assertProjectYear(options.projectYear);
@@ -315,10 +352,12 @@ export function createSharedProjectsRepository(db: Database) {
       if (options?.projectYear !== undefined) projectFilters.push(eq(sharedProjects.projectYear, options.projectYear));
       if (options?.archived === true) projectFilters.push(isNotNull(sharedProjects.archivedAt));
       if (options?.archived === false) projectFilters.push(isNull(sharedProjects.archivedAt));
-      const [projects, expenses, participants] = await Promise.all([
-        db.select().from(sharedProjects).where(and(...projectFilters)).orderBy(desc(sharedProjects.projectYear), desc(sharedProjects.createdAt), desc(sharedProjects.id)),
-        db.select().from(sharedProjectExpenses).where(eq(sharedProjectExpenses.ownerId, ownerId)).orderBy(asc(sharedProjectExpenses.expenseOn), asc(sharedProjectExpenses.createdAt), asc(sharedProjectExpenses.id)),
-        db.select().from(sharedProjectParticipants).where(eq(sharedProjectParticipants.ownerId, ownerId)).orderBy(asc(sharedProjectParticipants.createdAt), asc(sharedProjectParticipants.id)),
+      const projects = await db.select().from(sharedProjects).where(and(...projectFilters)).orderBy(desc(sharedProjects.projectYear), desc(sharedProjects.createdAt), desc(sharedProjects.id));
+      if (projects.length === 0) return [];
+      const projectIds = projects.map((project) => project.id);
+      const [expenses, participants] = await Promise.all([
+        db.select().from(sharedProjectExpenses).where(and(eq(sharedProjectExpenses.ownerId, ownerId), inArray(sharedProjectExpenses.projectId, projectIds))).orderBy(asc(sharedProjectExpenses.expenseOn), asc(sharedProjectExpenses.createdAt), asc(sharedProjectExpenses.id)),
+        db.select().from(sharedProjectParticipants).where(and(eq(sharedProjectParticipants.ownerId, ownerId), inArray(sharedProjectParticipants.projectId, projectIds))).orderBy(asc(sharedProjectParticipants.createdAt), asc(sharedProjectParticipants.id)),
       ]);
       const expensesByProject = groupByProject(expenses);
       const participantsByProject = groupByProject(participants);

@@ -145,6 +145,14 @@ describe("Salaries manager", () => {
     expect(rrq.querySelector<HTMLButtonElement>(".rrq-limits-edit-button")?.getAttribute("aria-expanded")).toBe("false");
   });
 
+  it("uses explicit all-years RRQ metadata when historical snapshot details are omitted", async () => {
+    const summary = { id: year.id, taxYear: year.taxYear, status: year.status, finalFederalMinor: year.finalFederalMinor, federalCumulativeMinor: year.federalCumulativeMinor, federalProjectedYearEndMinor: year.federalProjectedYearEndMinor };
+    await dom.render(<SalariesManager years={[summary]} selectedYear={year} availableYears={[2026]} selectedTaxYear={2026} currentTaxYear={2026} hasRrqHistory />);
+    expect(dom.get<HTMLButtonElement>(".salary-rrq-preference button").getAttribute("aria-pressed")).toBe("true");
+    expect(dom.container.querySelector(".rrq-tracker")).not.toBeNull();
+    expect(summary).not.toHaveProperty("snapshots");
+  });
+
   it("hides RRQ without clearing saved values or sending the field in salary edits", async () => {
     await dom.render(<SalariesManager preferenceScope="test-user" years={[year]} selectedYear={year} availableYears={[2026]} selectedTaxYear={2026} currentTaxYear={2026} />);
     const toggle = dom.get<HTMLButtonElement>(".salary-rrq-preference button");

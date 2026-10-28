@@ -43,6 +43,7 @@ import {
 } from "../recurring-cash-flow";
 import {
   FUTURE_ACCOUNT_TIMELINE_STATUS_ERROR,
+  canRecordCashFlowPaydayBalance,
   periodPositionLabel,
   selectClosestPaydayOnOrBefore,
   toTorontoDateIso,
@@ -860,6 +861,15 @@ export async function assertAccountTimelineStatusAllowed(
   status: SnapshotStatus,
 ): Promise<void> {
   if (status !== "actual") return;
-  const currentPayday = await currentAccountTimelinePayday(db, ownerId);
-  if (periodPositionLabel(asOf, currentPayday) === "Projected") throw new Error(FUTURE_ACCOUNT_TIMELINE_STATUS_ERROR);
+  const todayIso = toTorontoDateIso();
+  const currentPayday = await currentAccountTimelinePayday(db, ownerId, todayIso);
+  if (periodPositionLabel(asOf, currentPayday) !== "Projected") return;
+  if (canRecordCashFlowPaydayBalance(asOf, todayIso)) {
+    const [period] = await db.select({ id: cashFlowPeriods.id })
+      .from(cashFlowPeriods)
+      .where(and(eq(cashFlowPeriods.ownerId, ownerId), eq(cashFlowPeriods.payDate, asOf)))
+      .limit(1);
+    if (period) return;
+  }
+  throw new Error(FUTURE_ACCOUNT_TIMELINE_STATUS_ERROR);
 }

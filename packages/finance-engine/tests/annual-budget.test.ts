@@ -8,6 +8,16 @@ import {
 } from "../src/index";
 
 describe("annual budget projection", () => {
+  it("accepts signed safe-integer anchors and rejects unsafe balances", () => {
+    const anchor = { asOf: "2026-01-01", balanceMinor: -1200 };
+    const projection = { budgetId: "credit", forecastStart: "2026-01-01", forecastEnd: "2026-12-31", anchor, contributions: [], occurrences: [{ id: "expense", name: "Expense", plannedAmountMinor: 300, dueDate: "2026-02-01", payments: [] }] };
+    expect(projectAnnualBudget(projection)).toMatchObject({ yearEndBalanceMinor: -1500, hasNegativeFunding: true });
+    const snapshots = [{ asOf: "2026-02-01", balanceMinor: -1200, status: "planned" as const, isGenerated: true }];
+    expect(applyAnnualBudgetEventsToTimeline(snapshots, anchor, [{ date: "2026-02-01", kind: "withdrawal", amountMinor: 300 }])[0]?.balanceMinor).toBe(-1500);
+    const unsafe = { ...anchor, balanceMinor: Number.MIN_SAFE_INTEGER - 1 };
+    expect(() => projectAnnualBudget({ ...projection, anchor: unsafe })).toThrow(RangeError);
+    expect(() => applyAnnualBudgetEventsToTimeline(snapshots, unsafe, [])).toThrow(RangeError);
+  });
   it("keeps budgets independent and orders contributions, payments, and withdrawals", () => {
     const first = projectAnnualBudget({
       budgetId: "fund",

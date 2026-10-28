@@ -40,7 +40,7 @@ export default async function InvestmentsPage({ searchParams }: { readonly searc
   const asOf = toTorontoDateIso();
   const { projection, holdings, pageHelpSeen } = await withAuthenticatedPageDatabase(async (database, user) => {
     const [projection, holdings, pageHelpSeen] = await Promise.all([
-      createInvestmentProjectionRepository(database).getPageData(user.owner.id, asOf),
+      createInvestmentProjectionRepository(database).getSummaryPageData(user.owner.id, asOf),
       createInvestmentHoldingsRepository(database).getPageData(user.owner.id, asOf),
       hasPageHelpSeen(database, user, INVESTMENTS_PAGE_HELP_CONTENT.pageId),
     ]);

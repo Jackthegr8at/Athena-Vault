@@ -1,3 +1,4 @@
+import { addIsoDays } from "./account-contributions";
 export { selectAccountTimelineWindow } from "./account-timeline-window";
 
 export const ACCOUNT_KIND_METADATA = {
@@ -121,6 +122,15 @@ export function toTorontoDateIso(value: Date = new Date()): string {
 
 export function normalizeIsoDates(paydays: readonly string[]): string[] {
   return [...new Set(paydays.filter((date) => /^\d{4}-\d{2}-\d{2}$/.test(date)))].sort();
+}
+
+/** Payday checks open two Toronto calendar days early; anchors retain the payday date. */
+export function cashFlowPaydayCheckUnlockDate(payDate: string): string {
+  return addIsoDays(payDate, -2);
+}
+
+export function canRecordCashFlowPaydayBalance(payDate: string, todayIso: string = toTorontoDateIso()): boolean {
+  return cashFlowPaydayCheckUnlockDate(payDate) <= todayIso;
 }
 
 export function selectClosestPaydayOnOrBefore(

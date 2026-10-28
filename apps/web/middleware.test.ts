@@ -215,6 +215,25 @@ describe("authentication middleware request boundary", () => {
     expect(nested.status).toBe(404);
   });
 
+  it("allows only the exact Cash Flow details API path", async () => {
+    process.env.BETTER_AUTH_URL = "http://vault.example.test:8080";
+    delete process.env.ATHENA_AUTH_TRUSTED_ORIGINS;
+    expect((await middleware(new NextRequest("http://vault.example.test:8080/api/cash-flow/details?kind=recurring"))).headers.get("x-middleware-next")).toBe("1");
+    for (const path of ["/api/cash-flow", "/api/cash-flow/details/extra"]) {
+      expect((await middleware(new NextRequest(`http://vault.example.test:8080${path}`))).status).toBe(404);
+    }
+  });
+
+  it("allows only exact UUID investment detail paths", async () => {
+    process.env.BETTER_AUTH_URL = "http://vault.example.test:8080";
+    delete process.env.ATHENA_AUTH_TRUSTED_ORIGINS;
+    const route = "/api/investments/projects/00000000-0000-4000-8000-000000000101";
+    expect((await middleware(new NextRequest(`http://vault.example.test:8080${route}`))).headers.get("x-middleware-next")).toBe("1");
+    for (const path of ["/api/investments/projects", "/api/investments/projects/bad", `${route}/extra`]) {
+      expect((await middleware(new NextRequest(`http://vault.example.test:8080${path}`))).status).toBe(404);
+    }
+  });
+
   it("rejects an unknown API path", async () => {
     process.env.BETTER_AUTH_URL = "http://vault.example.test:8080";
     delete process.env.ATHENA_AUTH_TRUSTED_ORIGINS;

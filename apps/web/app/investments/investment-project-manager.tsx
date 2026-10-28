@@ -1,20 +1,18 @@
 "use client";
 
 import { useActionState, useEffect, useMemo, useRef, useState } from "react";
-import type { InvestmentProjectionPageData } from "@athena/database";
+import type { InvestmentProjectionProjectView, InvestmentProjectionSummaryPageData } from "@athena/database";
 import { deleteInvestmentProjectionAction } from "./actions";
 import { initialInvestmentProjectionActionState } from "./action-helpers";
 import { ActionMessage, InvestmentMetric } from "./investment-readouts";
 import { money, safeMinorSum } from "./investment-calculation";
 import { MobileInvestmentWorkspace } from "./investment-mobile-workspace";
-import { ProjectionForm, ProjectionModal } from "./investment-project-form";
 import { PlanningGuideIcon } from "./investment-icons";
-import { ProjectDetail } from "./investment-project-detail";
 import { ProjectRow } from "./investment-project-row";
 import { InvestmentDialog } from "./investment-dialog";
+import { useProjectDetail } from "./use-project-detail";
+import { useProjectionFormCode, useProjectDetailCode } from "./use-dialog-code";
 
-export { projectionChartMetricLabel } from "./investment-project-chart";
-export { scheduleSummary } from "./investment-project-detail";
 function DeleteProjectForm({ projectId, onDeleted, onCancel, onPendingChange }: { readonly projectId: string; readonly onDeleted: () => void; readonly onCancel: () => void; readonly onPendingChange?: (pending: boolean) => void }) {
   const [state, formAction, pending] = useActionState(deleteInvestmentProjectionAction, initialInvestmentProjectionActionState);
   useEffect(() => { if (state.ok) onDeleted(); }, [onDeleted, state.ok]);
@@ -34,7 +32,7 @@ function PlanningGuide({ onCreate }: { readonly onCreate: () => void }) {
   </section>;
 }
 
-export function InvestmentProjectManager({ asOf, availableAccounts, cashFlowAccounts, projects }: InvestmentProjectionPageData) {
+export function InvestmentProjectManager({ asOf, availableAccounts, cashFlowAccounts, projects }: InvestmentProjectionSummaryPageData) {
   const [modal, setModal] = useState<{ readonly kind: "create" } | { readonly kind: "detail"; readonly projectId: string } | { readonly kind: "edit"; readonly projectId: string } | null>(null);
   const [deleteProjectId, setDeleteProjectId] = useState<string | null>(null);
   const [projectionPending, setProjectionPending] = useState(false);
@@ -45,9 +43,22 @@ export function InvestmentProjectManager({ asOf, availableAccounts, cashFlowAcco
   const modalTransitionRef = useRef(false);
   const accountTotal = useMemo(() => safeMinorSum(availableAccounts.map((account) => account.latest?.balanceMinor)), [availableAccounts]);
   const scenarioCount = useMemo(() => projects.reduce((total, project) => total + project.rates.length, 0), [projects]);
-  const modalProject = modal && modal.kind !== "create" ? projects.find((project) => project.id === modal.projectId) ?? null : null;
-  const activeModal = modal && modal.kind !== "create" && modalProject === null ? null : modal;
-  if (modal && modal.kind !== "create" && modalProject === null) setModal(null);
+  const modalSummary = modal && modal.kind !== "create" ? projects.find((project) => project.id === modal.projectId) ?? null : null;
+  const activeModal = modal && modal.kind !== "create" && modalSummary === null ? null : modal;
+  const detail = useProjectDetail(projects, asOf, activeModal && activeModal.kind !== "create" ? activeModal.projectId : null);
+  const [editingProject, setEditingProject] = useState<InvestmentProjectionProjectView | null>(null);
+  if (activeModal?.kind !== "edit" && editingProject !== null) setEditingProject(null);
+  else if (activeModal?.kind === "edit" && detail.data && editingProject !== detail.data) setEditingProject(detail.data);
+  // Preserve a mounted edit form's unsaved inputs while refreshed detail is in flight.
+  const modalProject = detail.data ?? (activeModal?.kind === "edit" ? editingProject : null);
+  const activeModalRef = useRef(activeModal);
+  const formCode = useProjectionFormCode(activeModal?.kind === "create" || activeModal?.kind === "edit");
+  const detailCode = useProjectDetailCode(activeModal?.kind === "detail");
+  const code = activeModal?.kind === "detail" ? detailCode : formCode;
+  const ProjectionForm = formCode.module?.ProjectionForm;
+  const ProjectionModal = formCode.module?.ProjectionModal;
+  const ProjectDetail = detailCode.module?.ProjectDetail;
+  if (modal && modal.kind !== "create" && modalSummary === null) setModal(null);
 
   function rememberTrigger(target: { current: HTMLElement | null }): void {
     const active = typeof document === "undefined" ? null : document.activeElement;
@@ -58,10 +69,11 @@ export function InvestmentProjectManager({ asOf, availableAccounts, cashFlowAcco
     if (!activeModal) rememberTrigger(modalRestoreFocusRef);
     modalTransitionRef.current = true;
     setProjectionPending(false);
+    activeModalRef.current = next;
     setModal(next);
   }
 
-  function closeModal(): void { modalTransitionRef.current = false; setModal(null); }
+  function closeModal(): void { modalTransitionRef.current = false; activeModalRef.current = null; setModal(null); }
   function openDelete(projectId: string): void { rememberTrigger(deleteRestoreFocusRef); setDeletePending(false); setDeleteProjectId(projectId); }
 
   useEffect(() => { modalTransitionRef.current = false; }, [modal, modalProject]);
@@ -85,9 +97,14 @@ export function InvestmentProjectManager({ asOf, availableAccounts, cashFlowAcco
 
     <PlanningGuide onCreate={() => openModal({ kind: "create" })} />
 
-    {activeModal?.kind === "create" ? <ProjectionModal title="New projection project" description="Create a projection using a manual calculator or build a reusable portfolio project from your live investment accounts and saved schedules." pending={projectionPending} restoreFocusRef={modalRestoreFocusRef} shouldRestoreFocus={() => !modalTransitionRef.current} onRestoredFocus={() => { modalRestoreFocusRef.current = null; }} onClose={closeModal}><ProjectionForm key="create" mode="create" accounts={availableAccounts} cashFlowAccounts={cashFlowAccounts} project={null} onSaved={closeModal} onCancel={closeModal} onPendingChange={setProjectionPending} /></ProjectionModal> : null}
-    {activeModal?.kind === "edit" && modalProject ? <ProjectionModal title={`Edit ${modalProject.name}`} description="Update this projection's assumptions without changing Cash Flow or source account data." pending={projectionPending} restoreFocusRef={modalRestoreFocusRef} shouldRestoreFocus={() => !modalTransitionRef.current} onRestoredFocus={() => { modalRestoreFocusRef.current = null; }} onClose={closeModal}><ProjectionForm key={`edit-${modalProject.id}`} mode="edit" accounts={availableAccounts} cashFlowAccounts={cashFlowAccounts} project={modalProject} onSaved={closeModal} onCancel={() => openModal({ kind: "detail", projectId: modalProject.id })} onPendingChange={setProjectionPending} /></ProjectionModal> : null}
-    {selectedDetail ? <ProjectDetail project={selectedDetail} onEdit={() => openModal({ kind: "edit", projectId: selectedDetail.id })} onClose={closeModal} onDelete={() => openDelete(selectedDetail.id)} restoreFocusRef={modalRestoreFocusRef} shouldRestoreFocus={() => !modalTransitionRef.current} onRestoredFocus={() => { modalRestoreFocusRef.current = null; }} /> : null}
+    {activeModal && (!code.module || (activeModal.kind !== "create" && !modalProject)) ? <InvestmentDialog backdropClassName="investment-modal-backdrop" dialogClassName="investment-dialog" titleId="investment-loading-title" restoreFocusRef={modalRestoreFocusRef} shouldRestoreFocus={() => activeModalRef.current === null} onRestoredFocus={() => { modalRestoreFocusRef.current = null; }} onClose={closeModal}>
+      <div className="investment-dialog-header"><h2 id="investment-loading-title">{activeModal.kind === "create" ? "New projection project" : modalSummary?.name ?? "Projection project"}</h2><button type="button" className="investment-close-button" data-investment-dialog-initial-focus onClick={closeModal}>Close</button></div>
+      {detail.status === "error" || code.status === "error" ? <div role="alert"><p>Project details are unavailable. Try again.</p><button type="button" className="investment-secondary-button" onClick={() => { if (detail.status === "error") detail.retry(); if (code.status === "error") code.retry(); }}>Retry</button></div> : <p role="status" aria-live="polite">Loading project details…</p>}
+    </InvestmentDialog> : null}
+
+    {activeModal?.kind === "create" && ProjectionForm && ProjectionModal ? <ProjectionModal title="New projection project" description="Create a projection using a manual calculator or build a reusable portfolio project from your live investment accounts and saved schedules." pending={projectionPending} restoreFocusRef={modalRestoreFocusRef} shouldRestoreFocus={() => !modalTransitionRef.current} onRestoredFocus={() => { modalRestoreFocusRef.current = null; }} onClose={closeModal}><ProjectionForm key="create" mode="create" accounts={availableAccounts} cashFlowAccounts={cashFlowAccounts} project={null} onSaved={closeModal} onCancel={closeModal} onPendingChange={setProjectionPending} /></ProjectionModal> : null}
+    {activeModal?.kind === "edit" && modalProject && ProjectionForm && ProjectionModal ? <ProjectionModal title={`Edit ${modalProject.name}`} description="Update this projection's assumptions without changing Cash Flow or source account data." pending={projectionPending} restoreFocusRef={modalRestoreFocusRef} shouldRestoreFocus={() => !modalTransitionRef.current} onRestoredFocus={() => { modalRestoreFocusRef.current = null; }} onClose={closeModal}><ProjectionForm key={`edit-${modalProject.id}`} mode="edit" accounts={availableAccounts} cashFlowAccounts={cashFlowAccounts} project={modalProject} onSaved={closeModal} onCancel={() => openModal({ kind: "detail", projectId: modalProject.id })} onPendingChange={setProjectionPending} /></ProjectionModal> : null}
+    {selectedDetail && ProjectDetail ? <ProjectDetail project={selectedDetail} onEdit={() => openModal({ kind: "edit", projectId: selectedDetail.id })} onClose={closeModal} onDelete={() => openDelete(selectedDetail.id)} restoreFocusRef={modalRestoreFocusRef} shouldRestoreFocus={() => !modalTransitionRef.current} onRestoredFocus={() => { modalRestoreFocusRef.current = null; }} /> : null}
     {deleteProjectId ? <InvestmentDialog backdropClassName="investment-modal-backdrop" dialogClassName="investment-dialog investment-delete-dialog" titleId="investment-delete-title" role="alertdialog" pending={deletePending} restoreFocusRef={deleteRestoreFocusRef} onRestoredFocus={() => { deleteRestoreFocusRef.current = null; }} onClose={() => setDeleteProjectId(null)}><div className="investment-dialog-header"><div><p className="eyebrow">Permanent deletion</p><h2 id="investment-delete-title">Delete projection?</h2></div><button className="investment-close-button" type="button" onClick={() => setDeleteProjectId(null)} disabled={deletePending} data-investment-dialog-initial-focus aria-label="Close delete confirmation">Close</button></div><DeleteProjectForm projectId={deleteProjectId} onDeleted={() => { setDeleteProjectId(null); closeModal(); }} onCancel={() => setDeleteProjectId(null)} onPendingChange={setDeletePending} /></InvestmentDialog> : null}
   </section>;
 }

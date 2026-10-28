@@ -52,10 +52,14 @@ function isDemoSignIn(pathname: string, method: string): boolean {
 
 const workbookSnapshotApiPath = /^\/api\/workbooks\/[^/]+\/snapshot$/;
 
+const investmentProjectApiPath = /^\/api\/investments\/projects\/[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+
 function isAllowedApiPath(pathname: string): boolean {
   return pathname === "/api/health"
     || pathname === "/api/demo/sign-in"
+    || pathname === "/api/cash-flow/details"
     || pathname === "/api/investments/symbol-search"
+    || investmentProjectApiPath.test(pathname)
     || pathname === "/api/auth"
     || pathname.startsWith("/api/auth/")
     || workbookSnapshotApiPath.test(pathname);

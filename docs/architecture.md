@@ -16,7 +16,9 @@ The Accounts page uses `getTimelineWindow()` and a shared pure payday-window sel
 
 ## Cash Flow recurring series
 
-Cash Flow maintains dated account balances, transactions, recurring income/expenses/transfers, projection anchors, and generated future occurrences. Actual and manual rows remain distinct from generated projections. Editable generated occurrences reconcile through protected version rules; owner scoping and transactional writes are mandatory. Account visibility is display-only and never removes an account from projection calculations.
+Page reads limit salary and shared-expense detail to the selected view, while preserving summary data needed for navigation. Investment summaries load detailed projections on demand through an authenticated, owner-scoped, no-store endpoint. Goals reads onboarding data only for the empty demo fallback.
+
+Cash Flow maintains dated account balances, transactions, recurring income/expenses/transfers, projection anchors, and generated future occurrences. Recurring versions may start today or later; changing a version or extending the timeline generates planned occurrences through existing periods. Actual and manual rows remain distinct from generated projections. Editable generated occurrences reconcile through protected version rules; owner scoping and transactional writes are mandatory. Account visibility is display-only and never removes an account from projection calculations.
 
 Cash Flow initially sends projection/range inputs, relevant recurring-version IDs and an excluded-expense count. Editor version details and excluded rows load through the owner-scoped, MFA-required `/api/cash-flow/details` endpoint on first opening their controls. Responses are private/no-store. Per-mounted-client request state deduplicates in-flight loads, offers loading/retry feedback, ignores stale responses and invalidates on refreshed period props or mutation results; it is not a shared financial-data cache. Editor writes remain disabled while required detail is unavailable. Historical occurrence identity and range schedules are preserved.
 

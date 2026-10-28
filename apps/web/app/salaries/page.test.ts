@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({
-  repository: { listByOwner: vi.fn() },
+  repository: { getPageData: vi.fn() },
   createSalaryTrackingRepository: vi.fn(),
   toTorontoDateIso: vi.fn(() => "2026-08-11"),
   getServerDatabase: vi.fn(() => ({})),
@@ -27,14 +27,14 @@ describe("Salaries route", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     mocks.createSalaryTrackingRepository.mockReturnValue(mocks.repository);
-    mocks.repository.listByOwner.mockResolvedValue([]);
+    mocks.repository.getPageData.mockResolvedValue({ years: [], selectedYear: null, selectedTaxYear: 2026, availableYears: [2024, 2025, 2026, 2027], hasRrqHistory: false });
   });
 
   it("loads salary data through the initial owner scope and selects the requested year", async () => {
     const page = await SalariesPage({ searchParams: Promise.resolve({ year: "2026" }) });
     expect(mocks.owner).toHaveBeenCalledOnce();
     expect(mocks.createSalaryTrackingRepository).toHaveBeenCalledWith({});
-    expect(mocks.repository.listByOwner).toHaveBeenCalledWith("00000000-0000-0000-0000-000000000001");
+    expect(mocks.repository.getPageData).toHaveBeenCalledWith("00000000-0000-0000-0000-000000000001", { currentTaxYear: 2026, requestedTaxYear: 2026 });
     const pageElement = page as unknown as { readonly props: { readonly mainClassName: string; readonly help: { readonly content: { readonly pageId: string }; readonly snapshot: { readonly action: { readonly label: string; readonly href: string } } }; readonly children: { readonly props: { readonly selectedTaxYear: number; readonly currentTaxYear: number; readonly availableYears: readonly number[] } } } };
     expect(pageElement.props.help.content.pageId).toBe("salaries");
     expect(pageElement.props.help.snapshot.action).toEqual({ label: "Create salary year", href: "/salaries?year=2026" });
@@ -46,7 +46,7 @@ describe("Salaries route", () => {
   });
 
   it("fills every year between the earliest record and next year", async () => {
-    mocks.repository.listByOwner.mockResolvedValue([{
+    mocks.repository.getPageData.mockResolvedValue({ years: [{
       id: "00000000-0000-0000-0000-000000000011",
       ownerId: "00000000-0000-0000-0000-000000000001",
       taxYear: 2011,
@@ -66,7 +66,7 @@ describe("Salaries route", () => {
       federalProjectedYearEndMinor: 2_151_297,
       provincialProjectedYearEndMinor: null,
       federalVarianceToBaseMinor: null,
-    }]);
+    }], selectedYear: null, selectedTaxYear: 2024, availableYears: Array.from({ length: 17 }, (_, index) => 2011 + index), hasRrqHistory: false });
     const page = await SalariesPage({ searchParams: Promise.resolve({ year: "2024" }) });
     const managerElement = (page as unknown as { readonly props: { readonly children: { readonly props: { readonly selectedTaxYear: number; readonly availableYears: readonly number[] } } } }).props.children;
     expect(managerElement.props.selectedTaxYear).toBe(2024);

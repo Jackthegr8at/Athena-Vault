@@ -210,7 +210,7 @@ describe("CashFlowClient responsive and period-scoped state", () => {
       .toBe("/brand/back-lines.svg");
   });
 
-  it("shows observed-balance controls only once the selected payday is current", async () => {
+  it("unlocks observed-balance controls the day before payday without changing the current period", async () => {
     vi.stubGlobal("matchMedia", vi.fn().mockImplementation((query: string) => ({
       matches: false,
       media: query,
@@ -237,9 +237,18 @@ describe("CashFlowClient responsive and period-scoped state", () => {
     }));
     expect(dom.container.querySelector(".cash-flow-payday-check-form")).toBeNull();
     expect(dom.get<HTMLElement>(".cash-flow-payday-check-guidance").textContent)
-      .toContain("Observed balances become available when Oct 14, 2026 is current.");
+      .toContain("Observed balances become available on Oct 12, 2026, two days before payday.");
     const futureRow = dom.container.querySelector<HTMLAnchorElement>('a.cash-flow-period-row[href*="period-b"]');
     expect(futureRow?.querySelector(".cash-flow-period-date small")?.textContent).toBe("Projected");
+    await dom.render(React.createElement(CashFlowClient, {
+      ...clientProps([past, future], future.period.id),
+      todayIso: "2026-10-13",
+      currentPeriodId: past.period.id,
+      currentPeriodPayDate: past.period.payDate,
+    }));
+    expect(dom.get<HTMLInputElement>('.cash-flow-payday-check-form input[name="asOf"]').value).toBe("2026-10-14");
+    expect(dom.get<HTMLElement>(".cash-flow-payday-check-guidance").textContent).toContain("Early entry for the upcoming payday");
+    expect(dom.get<HTMLAnchorElement>("a.cash-flow-current-period-control").getAttribute("href")).toContain("period=period-a");
   });
 
   it("requires the accessible confirmation dialog before resetting an observed balance", async () => {

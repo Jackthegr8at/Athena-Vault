@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({
-  repository: { getPageData: vi.fn() },
+  repository: { getSummaryPageData: vi.fn() },
   holdingsRepository: { getPageData: vi.fn() },
   createInvestmentProjectionRepository: vi.fn(),
   createInvestmentHoldingsRepository: vi.fn(),
@@ -28,7 +28,7 @@ describe("Investments route", () => {
     vi.clearAllMocks();
     mocks.createInvestmentProjectionRepository.mockReturnValue(mocks.repository);
     mocks.createInvestmentHoldingsRepository.mockReturnValue(mocks.holdingsRepository);
-    mocks.repository.getPageData.mockResolvedValue({ asOf: "2026-08-11", availableAccounts: [], cashFlowAccounts: [], projects: [] });
+    mocks.repository.getSummaryPageData.mockResolvedValue({ asOf: "2026-08-11", availableAccounts: [], cashFlowAccounts: [], projects: [] });
     mocks.holdingsRepository.getPageData.mockResolvedValue({ asOf: "2026-08-11", accounts: [] });
   });
 
@@ -37,7 +37,7 @@ describe("Investments route", () => {
     expect(mocks.owner).toHaveBeenCalledOnce();
     expect(mocks.createInvestmentProjectionRepository).toHaveBeenCalledWith({});
     expect(mocks.toTorontoDateIso).toHaveBeenCalledOnce();
-    expect(mocks.repository.getPageData).toHaveBeenCalledWith("00000000-0000-0000-0000-000000000001", "2026-08-11");
+    expect(mocks.repository.getSummaryPageData).toHaveBeenCalledWith("00000000-0000-0000-0000-000000000001", "2026-08-11");
     expect(mocks.createInvestmentHoldingsRepository).toHaveBeenCalledWith({});
     expect(mocks.holdingsRepository.getPageData).toHaveBeenCalledWith("00000000-0000-0000-0000-000000000001", "2026-08-11");
     const pageElement = page as unknown as { readonly props: { readonly help: { readonly content: { readonly pageId: string }; readonly snapshot: { readonly action: { readonly label: string; readonly href: string } } } } };
