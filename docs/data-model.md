@@ -1,6 +1,6 @@
 # Data model
 
-PostgreSQL is the authoritative operational store. New public installations start from an empty database and the single active `0000_current_schema_baseline.sql`; existing private deployments retain their separate migration history and cannot be upgraded with this public baseline. Monetary columns use integer minor units, not floating point. Rows are owner-scoped, with row-level security as a second boundary. The historical workbook importer is retired; see [Historical workbook design](excel-migration.md).
+PostgreSQL is the authoritative operational store. New public installations start from an empty database using the public baseline and subsequent guarded upgrades; existing private deployments retain their separate migration history and cannot be upgraded with this public catalog. Monetary columns use integer minor units, not floating point. Rows are owner-scoped, with row-level security as a second boundary. The historical workbook importer is retired; see [Historical workbook design](excel-migration.md).
 
 ## Calculation workbook model
 

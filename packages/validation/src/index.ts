@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-export const moneySchema = z.number().int().finite().refine(Number.isSafeInteger, "Amount must be a safe integer.");
+export const moneySchema = z.number().finite().refine(Number.isInteger, "Amount must be an integer.").refine(Number.isSafeInteger, "Amount must be a safe integer.");
 export const cashFlowItemSchema = z.object({
   id: z.string().min(1), label: z.string().min(1), account: z.string().min(1), amount: moneySchema,
   kind: z.enum(["income", "expense", "transfer"]), direction: z.enum(["in", "out"]).optional(), planned: z.boolean(), category: z.string().optional(),
@@ -42,7 +42,7 @@ export const maintenanceItemInputSchema = z.object({
   frequency: maintenanceFrequencySchema,
 });
 
-export const maintenanceItemIdSchema = z.string().uuid("Maintenance item ID is invalid.");
+export const maintenanceItemIdSchema = z.string().guid("Maintenance item ID is invalid.");
 
 export type MaintenanceItemInput = z.infer<typeof maintenanceItemInputSchema>;
 
@@ -63,7 +63,7 @@ export const accountKindSchema = z.enum([
   "other",
 ]);
 export const snapshotStatusSchema = z.enum(["actual", "planned"]);
-export const accountIdSchema = z.string().uuid("Account ID is invalid.");
+export const accountIdSchema = z.string().guid("Account ID is invalid.");
 export const snapshotDateSchema = z.string().date("Snapshot date must be a valid ISO date.");
 export const accountNameSchema = z.string().trim().min(1, "Account name is required.").max(120, "Account name must be 120 characters or fewer.");
 export const institutionNameSchema = z.string().trim().min(1, "Institution name is required.").max(120, "Institution name must be 120 characters or fewer.");
@@ -74,9 +74,9 @@ export const accountLastFourSchema = z.preprocess(
 export const ownerDisplayNameSchema = z.string().trim().min(1, "Display name is required.").max(80, "Display name must be 80 characters or fewer.");
 export const ownerDisplayNameInputSchema = z.object({ displayName: ownerDisplayNameSchema });
 
-export const calculationWorkbookIdSchema = z.string().uuid("Workbook ID is invalid.");
+export const calculationWorkbookIdSchema = z.string().guid("Workbook ID is invalid.");
 export const calculationWorkbookNameSchema = z.string().trim().min(1, "Workbook name is required.").max(80, "Workbook name must be 80 characters or fewer.");
-export const calculationWorkbookSnapshotSchema = z.record(z.unknown()).superRefine((snapshot, context) => {
+export const calculationWorkbookSnapshotSchema = z.record(z.string(), z.unknown()).superRefine((snapshot, context) => {
   if (!Array.isArray(snapshot.sheetOrder)) {
     context.addIssue({ code: z.ZodIssueCode.custom, path: ["sheetOrder"], message: "Workbook sheet order is invalid." });
   }
@@ -102,13 +102,13 @@ export const accountBalanceNoteSchema = z.preprocess(
   z.string().trim().max(500, "Note must be 500 characters or fewer.").nullable().transform((value) => value || null),
 );
 
-export const cashFlowTransactionIdSchema = z.string().uuid("Cash-flow transaction ID is invalid.");
+export const cashFlowTransactionIdSchema = z.string().guid("Cash-flow transaction ID is invalid.");
 export const cashFlowIncomeUpdateInputSchema = z.object({
   id: cashFlowTransactionIdSchema,
   amount: accountAmountSchema.refine((value) => value >= 0, "Income amount cannot be negative."),
 });
 export const cashFlowTransactionCreateInputSchema = z.object({
-  periodId: z.string().uuid("Cash-flow period ID is invalid."),
+  periodId: z.string().guid("Cash-flow period ID is invalid."),
   accountId: accountIdSchema,
   kind: z.enum(["income", "expense"]),
   transactionDate: snapshotDateSchema,
@@ -133,7 +133,7 @@ export const cashFlowAccountVisibilityInputSchema = z.object({
 export const cashFlowTransactionUpdateInputSchema = z.object({
   id: cashFlowTransactionIdSchema,
   accountId: accountIdSchema.nullable(),
-  recurringTransactionId: z.string().uuid("Recurring series ID is invalid.").nullable(),
+  recurringTransactionId: z.string().guid("Recurring series ID is invalid.").nullable(),
   transactionDate: snapshotDateSchema,
   description: z.string().trim().min(1, "Description is required.").max(240, "Description must be 240 characters or fewer."),
   category: z.string().trim().max(120, "Category must be 120 characters or fewer.").optional().nullable(),
@@ -145,14 +145,14 @@ export const cashFlowTransactionUpdateInputSchema = z.object({
 });
 export const cashFlowTransactionDeleteInputSchema = z.object({
   id: cashFlowTransactionIdSchema,
-  confirm: z.literal(true),
+  confirm: z.literal(true, { error: "Invalid literal value, expected true" }),
 });
 export const cashFlowTransactionRestoreInputSchema = z.object({
   id: cashFlowTransactionIdSchema,
-  confirm: z.literal(true),
+  confirm: z.literal(true, { error: "Invalid literal value, expected true" }),
 });
 export const cashFlowTransferUpdateInputSchema = z.object({
-  id: z.string().uuid("Cash-flow transfer ID is invalid."),
+  id: z.string().guid("Cash-flow transfer ID is invalid."),
   fromAccountId: accountIdSchema,
   toAccountId: accountIdSchema,
   transferDate: snapshotDateSchema,
@@ -167,10 +167,10 @@ export const recurringWeekdayAdjustmentSchema = z.enum(["none", "next_weekday", 
 export const recurringSeriesStateSchema = z.enum(["active", "paused", "ended"]);
 export const recurringOccurrenceExceptionKindSchema = z.enum(["override", "skip"]);
 export const recurringOccurrenceScopeSchema = z.enum(["only_this_occurrence", "selected_range"]);
-export const recurringSeriesIdSchema = z.string().uuid("Recurring series ID is invalid.");
-export const recurringVersionIdSchema = z.string().uuid("Recurring version ID is invalid.");
-export const recurringOccurrenceIdSchema = z.string().uuid("Recurring occurrence ID is invalid.");
-export const recurringOverrideGroupIdSchema = z.string().uuid("Recurring override group ID is invalid.");
+export const recurringSeriesIdSchema = z.string().guid("Recurring series ID is invalid.");
+export const recurringVersionIdSchema = z.string().guid("Recurring version ID is invalid.");
+export const recurringOccurrenceIdSchema = z.string().guid("Recurring occurrence ID is invalid.");
+export const recurringOverrideGroupIdSchema = z.string().guid("Recurring override group ID is invalid.");
 export const recurringSeriesNameSchema = z.string().trim().min(1, "Recurring series name is required.").max(240, "Recurring series name must be 240 characters or fewer.");
 export const recurringSeriesAmountSchema = accountAmountSchema.refine((value) => value > 0, "Recurring amount must be greater than zero.");
 export const recurringNoteSchema = z.string().trim().max(500, "Note must be 500 characters or fewer.").optional().nullable().transform((value) => value || null);
@@ -316,7 +316,7 @@ function refineRecurringSeriesTerms(
 export const recurringSeriesCreateInputSchema = recurringSeriesTermsSchema.superRefine(refineRecurringSeriesTerms);
 export const recurringSeriesWholeEditInputSchema = recurringSeriesTermsSchema.omit({ nextOccurrenceOn: true }).extend({
   seriesId: recurringSeriesIdSchema,
-  confirm: z.literal(true),
+  confirm: z.literal(true, { error: "Invalid literal value, expected true" }),
 }).superRefine((input, context) => {
   if (input.kind === "transfer") {
     if (input.accountId !== null) context.addIssue({ code: z.ZodIssueCode.custom, path: ["accountId"], message: "Recurring transfers use source and destination accounts." });
@@ -340,7 +340,7 @@ export const recurringSeriesWholeEditInputSchema = recurringSeriesTermsSchema.om
 export const recurringSeriesRenameInputSchema = z.object({
   seriesId: recurringSeriesIdSchema,
   name: recurringSeriesNameSchema,
-  confirm: z.literal(true),
+  confirm: z.literal(true, { error: "Invalid literal value, expected true" }),
 });
 export const recurringSeriesUpdateInputSchema = recurringSeriesTermsSchema.extend({
   id: recurringSeriesIdSchema,
@@ -382,7 +382,7 @@ export const recurringSeriesVersionEditInputSchema = z.object({
   endsOn: snapshotDateSchema.optional().nullable(),
   note: recurringNoteSchema,
   countsAsExpense: z.boolean().default(false),
-  confirm: z.literal(true),
+  confirm: z.literal(true, { error: "Invalid literal value, expected true" }),
 }).superRefine((input, context) => {
   if (input.kind === "transfer") {
     if (input.accountId !== null) context.addIssue({ code: z.ZodIssueCode.custom, path: ["accountId"], message: "Recurring transfers use source and destination accounts." });
@@ -409,7 +409,7 @@ export const recurringSeriesVersionEditInputSchema = z.object({
 export const recurringSeriesVersionDeleteInputSchema = z.object({
   seriesId: recurringSeriesIdSchema,
   versionId: recurringVersionIdSchema,
-  confirm: z.literal(true),
+  confirm: z.literal(true, { error: "Invalid literal value, expected true" }),
 });
 
 export const recurringSeriesGenerationInputSchema = z.object({
@@ -420,26 +420,26 @@ export const recurringSeriesGenerationInputSchema = z.object({
 export const recurringSeriesPauseResumeInputSchema = z.object({
   seriesId: recurringSeriesIdSchema,
   state: z.enum(["active", "paused"]),
-  confirm: z.literal(true),
+  confirm: z.literal(true, { error: "Invalid literal value, expected true" }),
 });
 
 export const recurringSeriesEndInputSchema = z.object({
   seriesId: recurringSeriesIdSchema,
   endingOccurrenceOn: snapshotDateSchema,
-  confirm: z.literal(true),
+  confirm: z.literal(true, { error: "Invalid literal value, expected true" }),
 });
 
 export const recurringTransferCountsAsExpenseInputSchema = z.object({
   seriesId: recurringSeriesIdSchema,
   countsAsExpense: z.boolean(),
-  confirm: z.literal(true),
+  confirm: z.literal(true, { error: "Invalid literal value, expected true" }),
 });
 
 export const homeHouseholdFrequencySchema = z.enum(["biweekly", "monthly"]);
 
 export const homeHouseholdCashFlowCreateInputSchema = recurringSeriesTermsSchema.extend({
   homeHouseholdFrequency: homeHouseholdFrequencySchema,
-  confirm: z.literal(true),
+  confirm: z.literal(true, { error: "Invalid literal value, expected true" }),
 }).superRefine((input, context) => {
   refineRecurringSeriesTerms(input, context);
   if (input.frequency !== input.homeHouseholdFrequency) {
@@ -454,19 +454,19 @@ export const homeHouseholdCashFlowCreateInputSchema = recurringSeriesTermsSchema
 export const homeHouseholdCashFlowAmountSyncInputSchema = z.object({
   homeHouseholdFrequency: homeHouseholdFrequencySchema,
   amount: recurringSeriesAmountSchema,
-  confirm: z.literal(true),
+  confirm: z.literal(true, { error: "Invalid literal value, expected true" }),
 });
 
 export const recurringSeriesDeleteInputSchema = z.object({
   seriesId: recurringSeriesIdSchema,
-  confirm: z.literal(true),
+  confirm: z.literal(true, { error: "Invalid literal value, expected true" }),
 });
 
 export const recurringOccurrenceExceptionInputSchema = z.object({
   seriesId: recurringSeriesIdSchema,
   versionId: recurringVersionIdSchema,
   transactionId: cashFlowTransactionIdSchema.nullable(),
-  transferId: z.string().uuid("Cash-flow transfer ID is invalid.").optional().nullable(),
+  transferId: z.string().guid("Cash-flow transfer ID is invalid.").optional().nullable(),
   scheduledOccurrenceOn: snapshotDateSchema,
   scope: recurringOccurrenceScopeSchema,
   endingOccurrenceOn: snapshotDateSchema.optional().nullable(),
@@ -504,7 +504,7 @@ export const recurringOccurrenceRestoreInputSchema = z.object({
   occurrenceId: recurringOccurrenceIdSchema.nullable(),
   overrideGroupId: recurringOverrideGroupIdSchema.nullable(),
   scope: z.enum(["occurrence", "group"]),
-  confirm: z.literal(true),
+  confirm: z.literal(true, { error: "Invalid literal value, expected true" }),
 }).superRefine((input, context) => {
   if (input.scope === "occurrence" && !input.occurrenceId) context.addIssue({ code: z.ZodIssueCode.custom, path: ["occurrenceId"], message: "Choose an occurrence to restore." });
   if (input.scope === "group" && !input.overrideGroupId) context.addIssue({ code: z.ZodIssueCode.custom, path: ["overrideGroupId"], message: "Choose an override group to restore." });
@@ -629,7 +629,7 @@ export const accountReorderInputSchema = z.object({
 
 export const accountContributionFrequencySchema = z.enum(["weekly", "biweekly", "monthly", "annual"]);
 export const accountContributionRecalculationScopeSchema = z.enum(["rule_only", "from_rule_start", "all_future"]);
-export const accountContributionRuleIdSchema = z.string().uuid("Contribution rule ID is invalid.");
+export const accountContributionRuleIdSchema = z.string().guid("Contribution rule ID is invalid.");
 export const accountContributionAmountSchema = accountAmountSchema.refine((value) => value > 0, "Contribution amount must be greater than zero.");
 export const accountContributionRuleInputSchema = z.object({
   id: accountContributionRuleIdSchema.optional().nullable(),
@@ -676,7 +676,7 @@ export type AccountContributionExceptionInput = z.infer<typeof accountContributi
 export type CashFlowInitialTimelineInput = z.infer<typeof cashFlowInitialTimelineInputSchema>;
 export type CashFlowInitialIncomeInput = z.infer<typeof cashFlowInitialIncomeInputSchema>;
 
-export const investmentProjectionProjectIdSchema = z.string().uuid("Investment projection project ID is invalid.");
+export const investmentProjectionProjectIdSchema = z.string().guid("Investment projection project ID is invalid.");
 export const investmentProjectionProjectNameSchema = z.string().trim().min(1, "Projection project name is required.").max(120, "Projection project name must be 120 characters or fewer.");
 export const investmentProjectionNotesSchema = z.preprocess(
   (value) => typeof value === "string" && value.trim() === "" ? null : value,
@@ -750,7 +750,7 @@ const investmentProjectionProjectMetadataSchema = z.object({
   ratesBps: investmentProjectionProjectRatesInputSchema,
 });
 
-export const investmentProjectionAnnualOverrideIdSchema = z.string().uuid("Investment projection annual override ID is invalid.");
+export const investmentProjectionAnnualOverrideIdSchema = z.string().guid("Investment projection annual override ID is invalid.");
 export const investmentProjectionAnnualOverrideInputSchema = z.object({
   id: investmentProjectionAnnualOverrideIdSchema.optional().nullable(),
   year: investmentProjectionOverrideYearSchema,
@@ -760,7 +760,7 @@ export const investmentProjectionAnnualOverrideInputSchema = z.object({
 export const investmentProjectionAnnualIncreaseModeSchema = z.enum(["percentage", "fixed_amount"]);
 export const investmentProjectionContributionSourceSchema = z.enum(["cash_flow", "manual"]);
 
-export const investmentProjectionAccountScheduleIdSchema = z.string().uuid("Investment projection account schedule ID is invalid.");
+export const investmentProjectionAccountScheduleIdSchema = z.string().guid("Investment projection account schedule ID is invalid.");
 export const investmentProjectionAccountScheduleInputSchema = z.object({
   id: investmentProjectionAccountScheduleIdSchema.optional().nullable(),
   investmentAccountId: accountIdSchema,
@@ -851,8 +851,8 @@ export type InvestmentProjectionPortfolioProjectInput = z.infer<typeof investmen
 export type InvestmentProjectionAccountScheduleInput = z.infer<typeof investmentProjectionAccountScheduleInputSchema>;
 export type InvestmentProjectionAnnualOverrideInput = z.infer<typeof investmentProjectionAnnualOverrideInputSchema>;
 
-export const investmentHoldingIdSchema = z.string().uuid("Holding ID is invalid.");
-export const investmentHoldingTransactionIdSchema = z.string().uuid("Holding transaction ID is invalid.");
+export const investmentHoldingIdSchema = z.string().guid("Holding ID is invalid.");
+export const investmentHoldingTransactionIdSchema = z.string().guid("Holding transaction ID is invalid.");
 export const investmentHoldingInstrumentTypeSchema = z.enum(["mutual_fund", "etf"]);
 export const investmentHoldingCurrencySchema = z.enum(["CAD", "USD"]);
 export const investmentHoldingTransactionKindSchema = z.enum(["opening", "buy", "sell", "distribution", "fee"]);
@@ -960,12 +960,12 @@ export const investmentHoldingMarketRefreshInputSchema = z.object({
 export const investmentHoldingTransactionDeleteInputSchema = z.object({
   holdingId: investmentHoldingIdSchema,
   transactionId: investmentHoldingTransactionIdSchema,
-  confirm: z.literal(true),
+  confirm: z.literal(true, { error: "Invalid literal value, expected true" }),
 });
 
 export const investmentHoldingDeleteInputSchema = z.object({
   holdingId: investmentHoldingIdSchema,
-  confirm: z.literal(true),
+  confirm: z.literal(true, { error: "Invalid literal value, expected true" }),
 });
 
 export type InvestmentHoldingCreateInput = z.infer<typeof investmentHoldingCreateInputSchema>;
@@ -988,7 +988,7 @@ export const householdExpenseAmountSchema = z.string()
   .refine((value) => cadAmountToMinorUnits(value) !== null, "CAD amount is too large.")
   .transform((value) => cadAmountToMinorUnits(value)!);
 
-export const householdExpenseAccountIdSchema = z.union([z.string().uuid(), z.null()]);
+export const householdExpenseAccountIdSchema = z.union([z.string().guid(), z.null()]);
 
 export const householdExpenseInputSchema = z.object({
   name: householdExpenseNameSchema,
@@ -998,14 +998,14 @@ export const householdExpenseInputSchema = z.object({
   accountId: householdExpenseAccountIdSchema,
 });
 
-export const householdExpenseIdSchema = z.string().uuid("Expense ID is invalid.");
+export const householdExpenseIdSchema = z.string().guid("Expense ID is invalid.");
 
 export type HouseholdExpenseInput = z.infer<typeof householdExpenseInputSchema>;
 
-export const annualBudgetIdSchema = z.string().uuid("Annual budget ID is invalid.");
-export const annualExpenseIdSchema = z.string().uuid("Annual expense ID is invalid.");
-export const annualExpenseValueIdSchema = z.string().uuid("Annual expense occurrence ID is invalid.");
-export const annualExpensePaymentIdSchema = z.string().uuid("Annual expense payment ID is invalid.");
+export const annualBudgetIdSchema = z.string().guid("Annual budget ID is invalid.");
+export const annualExpenseIdSchema = z.string().guid("Annual expense ID is invalid.");
+export const annualExpenseValueIdSchema = z.string().guid("Annual expense occurrence ID is invalid.");
+export const annualExpensePaymentIdSchema = z.string().guid("Annual expense payment ID is invalid.");
 export const annualBudgetNameSchema = z.string().trim().min(1, "Budget name is required.").max(120, "Budget name must be 120 characters or fewer.");
 export const annualExpenseNameSchema = z.string().trim().min(1, "Annual expense name is required.").max(120, "Annual expense name must be 120 characters or fewer.");
 export const annualBudgetYearSchema = z.coerce.number().int().min(1900, "Year must be 1900 or later.").max(2200, "Year must be 2200 or earlier.");
@@ -1119,15 +1119,15 @@ export const annualExpensePaymentInputSchema = z.object({
 export const annualExpensePaymentMutationSchema = z.discriminatedUnion("mode", [
   z.object({ mode: z.literal("create"), payment: annualExpensePaymentInputSchema, confirm: z.boolean() }),
   z.object({ mode: z.literal("update"), payment: annualExpensePaymentInputSchema.extend({ id: annualExpensePaymentIdSchema }), confirm: z.boolean() }),
-  z.object({ mode: z.literal("delete"), id: annualExpensePaymentIdSchema, confirm: z.literal(true) }),
+  z.object({ mode: z.literal("delete"), id: annualExpensePaymentIdSchema, confirm: z.literal(true, { error: "Invalid literal value, expected true" }) }),
 ]).superRefine((input, context) => {
   if (input.mode !== "delete" && !input.confirm) {
     context.addIssue({ code: z.ZodIssueCode.custom, path: ["confirm"], message: "Confirm the payment change." });
   }
 });
 
-export const salaryYearIdSchema = z.string().uuid("Salary year ID is invalid.");
-export const salarySnapshotIdSchema = z.string().uuid("Salary snapshot ID is invalid.");
+export const salaryYearIdSchema = z.string().guid("Salary year ID is invalid.");
+export const salarySnapshotIdSchema = z.string().guid("Salary snapshot ID is invalid.");
 export const salaryTaxYearSchema = z.coerce.number().int().min(1900, "Tax year must be 1900 or later.").max(2200, "Tax year must be 2200 or earlier.");
 export const salaryPayCountSchema = z.coerce.number().int().min(1, "Pay count must be at least 1.").max(366, "Pay count must be 366 or fewer.");
 
@@ -1250,9 +1250,9 @@ export const salarySnapshotInputSchema = z.object({
 export const salarySnapshotCreateInputSchema = salarySnapshotInputSchema.omit({ id: true });
 export const salarySnapshotUpdateInputSchema = salarySnapshotInputSchema.extend({ id: salarySnapshotIdSchema });
 
-export const sharedProjectIdSchema = z.string().uuid("Project ID is invalid.");
-export const sharedProjectExpenseIdSchema = z.string().uuid("Project expense ID is invalid.");
-export const sharedProjectParticipantIdSchema = z.string().uuid("Project participant ID is invalid.");
+export const sharedProjectIdSchema = z.string().guid("Project ID is invalid.");
+export const sharedProjectExpenseIdSchema = z.string().guid("Project expense ID is invalid.");
+export const sharedProjectParticipantIdSchema = z.string().guid("Project participant ID is invalid.");
 export const sharedProjectYearSchema = z.coerce.number().int().min(1900, "Project year must be 1900 or later.").max(2200, "Project year must be 2200 or earlier.");
 export const sharedProjectNameSchema = z.string().trim().min(1, "Project name is required.").max(120, "Project name must be 120 characters or fewer.");
 const sharedProjectNoteSchema = z.string().trim().max(500, "Project note must be 500 characters or fewer.").optional().nullable().transform((value) => value || null);
@@ -1410,11 +1410,11 @@ export const homeMortgageRateSchema = z.string()
   .transform((value) => mortgageRateToBasisPoints(value)!);
 
 export const homeMortgageTermsInputSchema = z.object({
-  id: z.string().uuid("Mortgage term ID is invalid.").optional().nullable(),
+  id: z.string().guid("Mortgage term ID is invalid.").optional().nullable(),
   effectiveOn: snapshotDateSchema,
   annualRate: homeMortgageRateSchema,
   compoundingConvention: homeMortgageCompoundingConventionSchema,
-  paymentExpenseId: z.string().uuid("Payment expense ID is invalid."),
+  paymentExpenseId: z.string().guid("Payment expense ID is invalid."),
   nextPaymentOn: snapshotDateSchema,
   renewalOn: snapshotDateSchema,
   payoffOn: snapshotDateSchema,
@@ -1424,7 +1424,7 @@ export const homeMortgageTermsInputSchema = z.object({
   if (input.payoffOn <= input.effectiveOn) context.addIssue({ code: z.ZodIssueCode.custom, path: ["payoffOn"], message: "Payoff date must be after the effective date." });
 });
 
-export const homeMortgageTermIdSchema = z.string().uuid("Mortgage term ID is invalid.");
+export const homeMortgageTermIdSchema = z.string().guid("Mortgage term ID is invalid.");
 
 export type HomeValueInput = z.infer<typeof homeValueInputSchema>;
 export type HomeMortgageAnchorInput = z.infer<typeof homeMortgageAnchorInputSchema>;
@@ -1445,7 +1445,7 @@ export const goalPrioritySchema = z.preprocess(
   (value) => value === "" || value === undefined || value === null ? 0 : value,
   z.coerce.number().int("Priority must be a whole number.").min(0, "Priority cannot be negative.").max(32767, "Priority is too large."),
 );
-export const goalIdSchema = z.string().uuid("Goal ID is invalid.");
+export const goalIdSchema = z.string().guid("Goal ID is invalid.");
 export const goalStatusSchema = z.enum(["active", "achieved", "archived"]);
 
 export const goalCreateInputSchema = z.object({
@@ -1466,7 +1466,7 @@ export const goalStatusInputSchema = z.object({
 });
 export const goalDeleteInputSchema = z.object({
   id: goalIdSchema,
-  confirm: z.literal(true, { errorMap: () => ({ message: "Confirm deletion before removing this goal." }) }),
+  confirm: z.literal(true, { error: "Confirm deletion before removing this goal." }),
 });
 
 export type GoalCreateInput = z.infer<typeof goalCreateInputSchema>;
@@ -1477,13 +1477,13 @@ export type GoalDeleteInput = z.infer<typeof goalDeleteInputSchema>;
 
 export const goalPlanFrequencySchema = z.enum(["weekly", "biweekly", "monthly"]);
 
-export const goalPlanIdSchema = z.string().uuid("Goal plan ID is invalid.");
-export const goalPlanGoalIdSchema = z.string().uuid("Goal ID is invalid.");
-export const goalPlanAccountIdSchema = z.string().uuid("Account ID is invalid.");
+export const goalPlanIdSchema = z.string().guid("Goal plan ID is invalid.");
+export const goalPlanGoalIdSchema = z.string().guid("Goal ID is invalid.");
+export const goalPlanAccountIdSchema = z.string().guid("Account ID is invalid.");
 
 export const goalPlanAmountSchema = accountAmountSchema.refine((value) => value > 0, "Contribution amount must be greater than zero.");
 
-export const goalPlanSourceAccountSchema = z.string().uuid("Source account ID is invalid.");
+export const goalPlanSourceAccountSchema = z.string().guid("Source account ID is invalid.");
 
 export const goalPlanCountsAsExpenseSchema = z.preprocess(
   (value) => (value === "true" || value === "on" || value === "1" || value === true ? true : value === "false" || value === "off" || value === "0" || value === false || value === "" || value === undefined || value === null ? false : value),

@@ -13,7 +13,7 @@ export const initialOverviewActionState: OverviewActionState = {
 };
 
 export function overviewValidationActionState(
-  issues: readonly { path: readonly (string | number)[]; message: string }[],
+  issues: readonly { path: readonly PropertyKey[]; message: string }[],
 ): OverviewActionState {
   const fieldErrors: Partial<Record<OverviewActionField, string>> = {};
   for (const issue of issues) {

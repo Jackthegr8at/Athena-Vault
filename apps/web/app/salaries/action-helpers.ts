@@ -47,7 +47,7 @@ export function formDataBoolean(formData: FormData, key: string): boolean {
   return value === "true" || value === "on" || value === "1";
 }
 
-export function validationActionState(issues: readonly { path: readonly (string | number)[]; message: string }[]): SalaryActionState {
+export function validationActionState(issues: readonly { path: readonly PropertyKey[]; message: string }[]): SalaryActionState {
   const fieldErrors: Partial<Record<SalaryActionField, string>> = {};
   const fields: readonly SalaryActionField[] = [
     "id", "salaryYearId", "snapshotId", "taxYear", "annualBase", "finalFederal", "payPeriodsPerYearOverride", "snapshotOn",

@@ -142,7 +142,7 @@ export function formDataJson(formData: FormData, key: string): unknown {
 }
 
 export function validationActionState(
-  issues: readonly { path: readonly (string | number)[]; message: string }[],
+  issues: readonly { path: readonly PropertyKey[]; message: string }[],
 ): InvestmentProjectionActionState {
   const fieldErrors: Partial<Record<InvestmentProjectionActionField, string>> = {};
   for (const issue of issues) {

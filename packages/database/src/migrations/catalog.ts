@@ -215,6 +215,14 @@ export function planMigrationRun(publicTableCount: number, baselineState: Migrat
   throw new MigrationCatalogError("current-database-baseline-partial");
 }
 
+async function inspectAuthIssuerNullable(database: MigrationQueryClient): Promise<MigrationInspection<MigrationDetails>> {
+  const [requiredCount, nullableCount] = await Promise.all([
+    count(database, "select count(*) from information_schema.columns where table_schema = 'public' and table_name = 'auth_accounts' and column_name = 'issuer' and data_type = 'text' and is_nullable = 'NO';"),
+    count(database, "select count(*) from information_schema.columns where table_schema = 'public' and table_name = 'auth_accounts' and column_name = 'issuer' and data_type = 'text' and is_nullable = 'YES';"),
+  ]);
+  return { state: classifySchemaState(requiredCount === 1 && nullableCount === 0, requiredCount === 0 && nullableCount === 1), details: { requiredCount, nullableCount } };
+}
+
 export const MIGRATION_CATALOG: readonly MigrationCatalogEntry<MigrationDetails>[] = [{
   id: CURRENT_SCHEMA_BASELINE_ID,
   filename: CURRENT_SCHEMA_BASELINE_FILENAME,
@@ -225,12 +233,21 @@ export const MIGRATION_CATALOG: readonly MigrationCatalogEntry<MigrationDetails>
       throw new MigrationCatalogError("current-schema-baseline-apply-state");
     }
   },
+}, {
+  id: "0001",
+  filename: "0001_auth_issuer_nullable.sql",
+  inspect: inspectAuthIssuerNullable,
+  async verify(_database, verification) {
+    if (verification.after.state !== "complete") throw new MigrationCatalogError("auth-issuer-nullable");
+    if (verification.applied && verification.before.state !== "missing") throw new MigrationCatalogError("auth-issuer-nullable-apply-state");
+  },
 }];
 export const MIGRATION_FILENAMES = MIGRATION_CATALOG.map((migration) => migration.filename);
 
 export function assertMigrationCatalogIntegrity(): void {
-  if (MIGRATION_CATALOG.length !== 1 || MIGRATION_CATALOG[0]?.id !== CURRENT_SCHEMA_BASELINE_ID
-    || MIGRATION_CATALOG[0]?.filename !== CURRENT_SCHEMA_BASELINE_FILENAME) {
+  if (MIGRATION_CATALOG.length !== 2 || MIGRATION_CATALOG[0]?.id !== CURRENT_SCHEMA_BASELINE_ID
+    || MIGRATION_CATALOG[0]?.filename !== CURRENT_SCHEMA_BASELINE_FILENAME
+    || MIGRATION_CATALOG[1]?.id !== "0001" || MIGRATION_CATALOG[1]?.filename !== "0001_auth_issuer_nullable.sql") {
     throw new MigrationCatalogError("invalid-public-baseline-catalog");
   }
 }

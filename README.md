@@ -189,7 +189,7 @@ The former one-time workbook importer is retired and is not a supported setup pa
 
 ### Installation and support boundary
 
-- The proposed public release is for fresh installations into an empty PostgreSQL database. Its single SQL baseline is not an upgrade path for the private deployment or another populated database.
+- The public migration catalog supports a fresh installation and guarded upgrades from its verified public baseline. It is not an upgrade path for the private deployment or an unrelated populated database.
 - The demo uses synthetic data for evaluation. It is not a place to import personal records and is not a production backup service.
 - Self-hosters own access controls, TLS, secrets, software updates, and encrypted backups. Rehearse restoration to a separate disposable target before relying on a backup; never test a restore over live data.
 - There is no public version or response-time/support guarantee yet. Future upgrade instructions must identify supported source and target versions; until then, do not treat a fresh-install baseline as an upgrade procedure.

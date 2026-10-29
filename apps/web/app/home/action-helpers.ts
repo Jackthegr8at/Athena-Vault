@@ -17,7 +17,7 @@ export function formDataText(formData: FormData, key: string): string {
   return typeof value === "string" ? value : "";
 }
 
-export function validationActionState(issues: readonly { path: readonly (string | number)[]; message: string }[]): MaintenanceActionState {
+export function validationActionState(issues: readonly { path: readonly PropertyKey[]; message: string }[]): MaintenanceActionState {
   const fieldErrors: Partial<Record<MaintenanceActionField, string>> = {};
   for (const issue of issues) {
     const field = issue.path[0];

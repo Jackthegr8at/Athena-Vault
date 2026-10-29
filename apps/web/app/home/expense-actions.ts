@@ -21,7 +21,7 @@ function successState(message: string): HouseholdExpenseActionState {
 }
 
 function validationActionState(
-  issues: readonly { path: readonly (string | number)[]; message: string }[],
+  issues: readonly { path: readonly PropertyKey[]; message: string }[],
 ): HouseholdExpenseActionState {
   const fieldErrors: Partial<Record<HouseholdExpenseActionField, string>> = {};
   for (const issue of issues) {

@@ -11,12 +11,14 @@ type State = "empty" | "current" | "partial";
 
 class FakeDatabase implements MigrationQueryClient {
   readonly applied: string[] = [];
+  issuerNullable = false;
   constructor(public state: State) {}
 
   async query<T extends MigrationRow>(query: string): Promise<readonly T[]> {
     if (this.state === "empty") return [{ count: 0 }] as unknown as readonly T[];
     const sql = query.replace(/\s+/g, " ");
-    const count = sql.includes("pg_catalog.pg_tables") ? 68
+    const count = sql.includes("column_name = 'issuer'") ? (sql.includes("is_nullable = 'YES'") ? Number(this.issuerNullable) : Number(!this.issuerNullable))
+      : sql.includes("pg_catalog.pg_tables") ? 68
       : sql.includes("pg_catalog.pg_type") ? 26
         : sql.includes("information_schema.columns") ? this.state === "partial" ? 659 : 660
           : sql.includes("pg_catalog.pg_constraint") ? 133
@@ -38,6 +40,11 @@ class FakeDatabase implements MigrationQueryClient {
   }
 
   async apply(filename: string): Promise<void> {
+    if (filename === "0001_auth_issuer_nullable.sql" && this.state === "current") {
+      this.applied.push(filename);
+      this.issuerNullable = true;
+      return;
+    }
     if (filename !== CURRENT_SCHEMA_BASELINE_FILENAME || this.state !== "empty") {
       throw new Error(`Unexpected migration application: ${filename}`);
     }
@@ -56,17 +63,18 @@ async function run(database: FakeDatabase, publicTableCount = database.state ===
 }
 
 describe("single-baseline migration runner", () => {
-  it("applies only 0000 on an empty database", async () => {
+  it("applies the baseline and auth upgrade on an empty database", async () => {
     const database = new FakeDatabase("empty");
     await run(database);
-    expect(database.applied).toEqual([CURRENT_SCHEMA_BASELINE_FILENAME]);
+    expect(database.applied).toEqual([CURRENT_SCHEMA_BASELINE_FILENAME, "0001_auth_issuer_nullable.sql"]);
     expect(database.state).toBe("current");
   });
 
-  it("accepts a current database without applying SQL", async () => {
+  it("upgrades a current database once and then is idempotent", async () => {
     const database = new FakeDatabase("current");
     await run(database);
-    expect(database.applied).toEqual([]);
+    await run(database);
+    expect(database.applied).toEqual(["0001_auth_issuer_nullable.sql"]);
   });
 
   it("refuses a partial database before applying SQL", async () => {

@@ -9,6 +9,8 @@ docker compose --env-file .env.docker.prod \
   -f docker-compose.yml -f docker-compose.prod.yml config
 ```
 
+The public catalog includes a guarded Better Auth compatibility upgrade after the original baseline. It retains existing account values and the legacy index, refuses duplicate provider/account identities, and uses a transaction-scoped read policy for the migration role to check all account rows. Review and apply it before starting the updated web version; verify authentication afterward. This is not a migration path for private databases.
+
 ## HTTPS and network boundary
 
 The example uses loopback binding for local staging. Before making the service reachable, choose an operator-owned hostname, HTTPS port, trusted client networks, and host firewall rules. Set `ATHENA_PROD_BIND_HOST`, `ATHENA_PROD_HTTP_PORT`, `ATHENA_PROD_HTTPS_PORT`, `ATHENA_PRIVATE_HOSTNAME`, `BETTER_AUTH_URL`, `ATHENA_AUTH_PUBLIC_HTTPS_PORT`, and `ATHENA_AUTH_COOKIE_SECURE=true` in the ignored environment file. `BETTER_AUTH_URL` must be the exact browser-visible HTTPS origin. If a separate proxy terminates public TLS, follow [Public-edge TLS](public-edge-tls.md). Do not expose PostgreSQL, `web`, or the Docker API. Keep `/setup` inside a trusted administration boundary.

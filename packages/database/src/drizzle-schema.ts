@@ -201,7 +201,7 @@ export const authSessions = pgTable("auth_sessions", {
 
 export const authAccounts = pgTable("auth_accounts", {
   id: text("id").primaryKey(),
-  issuer: text("issuer").notNull(),
+  issuer: text("issuer"),
   accountId: text("account_id").notNull(),
   providerId: text("provider_id").notNull(),
   userId: text("user_id").notNull().references(() => authUsers.id, { onDelete: "cascade" }),

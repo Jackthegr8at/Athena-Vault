@@ -24,7 +24,7 @@ export const initialPropertyActionState: PropertyActionState = {
 };
 
 export function propertyValidationActionState(
-  issues: readonly { path: readonly (string | number)[]; message: string }[],
+  issues: readonly { path: readonly PropertyKey[]; message: string }[],
 ): PropertyActionState {
   const fieldErrors: Partial<Record<PropertyActionField, string>> = {};
   for (const issue of issues) {

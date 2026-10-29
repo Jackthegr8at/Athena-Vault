@@ -48,7 +48,7 @@ export function formDataBoolean(formData: FormData, key: string): boolean {
   return value === "true" || value === "on" || value === "1";
 }
 
-export function validationActionState(issues: readonly { path: readonly (string | number)[]; message: string }[]): ProjectActionState {
+export function validationActionState(issues: readonly { path: readonly PropertyKey[]; message: string }[]): ProjectActionState {
   const fieldErrors: Partial<Record<ProjectActionField, string>> = {};
   for (const issue of issues) {
     const field = String(issue.path[0] ?? "");

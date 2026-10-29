@@ -1,6 +1,6 @@
 # Architecture
 
-Athena Vault is a self-hosted Next.js application backed by PostgreSQL. Browser routes and server actions use authenticated owner scope; financial calculations use integer minor units. The Docker deployment runs PostgreSQL, a one-shot migration service, the web service, and Caddy. Only Caddy publishes a host port. The public migration catalog is designed for a fresh empty database and one `0000_current_schema_baseline.sql`; it is not an in-place upgrade path for private databases.
+Athena Vault is a self-hosted Next.js application backed by PostgreSQL. Browser routes and server actions use authenticated owner scope; financial calculations use integer minor units. The Docker deployment runs PostgreSQL, a one-shot migration service, the web service, and Caddy. Only Caddy publishes a host port. The public migration catalog uses a fresh-install baseline followed by guarded public upgrade migrations; it is not an in-place upgrade path for private databases.
 
 The one-time historical workbook importer is retired. Operational pages read PostgreSQL directly. [Historical workbook design](excel-migration.md) records the boundary without exposing source data.
 

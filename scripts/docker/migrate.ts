@@ -90,7 +90,6 @@ async function run(): Promise<void> {
     const baseline = MIGRATION_CATALOG.find((migration) => migration.id === CURRENT_SCHEMA_BASELINE_ID);
     if (!baseline) throw new MigrationRunnerError("missing-current-schema-baseline");
     currentMigrationId = baseline.id;
-    if (MIGRATION_CATALOG.length !== 1) throw new MigrationRunnerError("public-migration-catalog-not-single-baseline");
     const existingTableCount = await publicTableCount(database);
     if (existingTableCount > 0 && (await baseline.inspect(database)).state !== "complete") {
       throw new MigrationRunnerError("nonempty-database-not-final-public-baseline");

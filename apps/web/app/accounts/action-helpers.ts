@@ -18,7 +18,7 @@ export function emptyToNull(value: string): string | null {
   return trimmed ? trimmed : null;
 }
 
-export function validationActionState(issues: readonly { path: readonly (string | number)[]; message: string }[]): AccountActionState {
+export function validationActionState(issues: readonly { path: readonly PropertyKey[]; message: string }[]): AccountActionState {
   const fieldErrors: Partial<Record<AccountActionField, string>> = {};
   for (const issue of issues) {
     const field = issue.path[0];

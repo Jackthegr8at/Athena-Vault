@@ -3,7 +3,7 @@ packages:
   - packages/*
 
 patchedDependencies:
-  "@next/eslint-plugin-next@16.3.8": patches/next-eslint-plugin-next-16.3.8.patch
+  "@next/eslint-plugin-next@16.4.2": patches/next-eslint-plugin-next-16.4.2.patch
 
 ignoredBuiltDependencies:
   - esbuild
@@ -16,7 +16,7 @@ overrides:
   "vite": "7.3.7"
   # This plugin uses only globSync(pattern, { onlyDirectories: true }).
   # Keep the replacement version-scoped and regression-tested on upgrades.
-  "@next/eslint-plugin-next@16.3.8>fast-glob": "npm:tinyglobby@0.2.17"
+  "@next/eslint-plugin-next@16.4.2>fast-glob": "npm:tinyglobby@0.2.17"
   "sharp": "0.35.5"
   "@grpc/grpc-js": "1.14.6"
   "brace-expansion@>=4.0.0 <5.0.10": "5.0.12"

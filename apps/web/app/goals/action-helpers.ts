@@ -45,7 +45,7 @@ export function formDataBoolean(formData: FormData, key: string): boolean {
   return value === "true" || value === "on" || value === "1";
 }
 
-export function validationActionState(issues: readonly { path: readonly (string | number)[]; message: string }[]): GoalActionState {
+export function validationActionState(issues: readonly { path: readonly PropertyKey[]; message: string }[]): GoalActionState {
   const fieldErrors: Partial<Record<GoalActionField, string>> = {};
   const fields: readonly GoalActionField[] = [
     "id", "name", "target", "current", "targetDate", "priority", "status", "confirm",

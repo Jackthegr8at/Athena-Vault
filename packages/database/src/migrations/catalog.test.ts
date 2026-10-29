@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import {
   assertMigrationCatalogIntegrity,
@@ -76,11 +77,12 @@ const emptySchema: Partial<Counts> = Object.fromEntries(
 describe("single current-schema baseline catalog", () => {
   const baseline = MIGRATION_CATALOG[0]!;
 
-  it("registers exactly one 0000 migration", () => {
+  it("registers the baseline and guarded auth migration", () => {
     expect(() => assertMigrationCatalogIntegrity()).not.toThrow();
-    expect(MIGRATION_FILENAMES).toEqual([CURRENT_SCHEMA_BASELINE_FILENAME]);
+    expect(MIGRATION_FILENAMES).toEqual([CURRENT_SCHEMA_BASELINE_FILENAME, "0001_auth_issuer_nullable.sql"]);
     expect(MIGRATION_CATALOG.map(({ id, filename }) => ({ id, filename }))).toEqual([
       { id: "0000", filename: "0000_current_schema_baseline.sql" },
+      { id: "0001", filename: "0001_auth_issuer_nullable.sql" },
     ]);
   });
 
@@ -147,5 +149,34 @@ describe("single current-schema baseline catalog", () => {
 
   it("fails closed when a catalog query has no usable count", async () => {
     await expect(baseline.inspect({ query: async () => [] })).rejects.toMatchObject({ reason: "invalid-catalog-query" });
+  });
+});
+
+
+describe("public auth issuer upgrade", () => {
+  const migration = MIGRATION_CATALOG.find((entry) => entry.id === "0001")!;
+  const database = (required: number, nullable: number): MigrationQueryClient => ({
+    async query<T extends MigrationRow>(query: string): Promise<readonly T[]> {
+      return [{ count: query.includes("is_nullable = 'NO'") ? required : nullable }] as unknown as readonly T[];
+    },
+  });
+  it("classifies old, upgraded and unexpected states", async () => {
+    const before = await migration.inspect(database(1, 0));
+    const after = await migration.inspect(database(0, 1));
+    expect(before.state).toBe("missing");
+    expect(after.state).toBe("complete");
+    expect((await migration.inspect(database(0, 0))).state).toBe("partial");
+    await expect(migration.verify(database(0, 1), { before, after, applied: true })).resolves.toBeUndefined();
+    await expect(migration.verify(database(1, 0), { before, after: before, applied: true })).rejects.toThrow(MigrationCatalogError);
+  });
+  it("guards collisions and preserves existing account data", () => {
+    const sql = readFileSync(new URL("../../drizzle/0001_auth_issuer_nullable.sql", import.meta.url), "utf8");
+    expect(sql).toContain("SET LOCAL row_security = on");
+    expect(sql).toContain("LOCK TABLE public.auth_accounts IN ACCESS EXCLUSIVE MODE");
+    expect(sql).toContain("CREATE POLICY athena_auth_identity_upgrade_check");
+    expect(sql).toContain("DROP POLICY athena_auth_identity_upgrade_check");
+    expect(sql).toContain("GROUP BY provider_id, account_id HAVING count(*) > 1");
+    expect(sql).toContain("ALTER COLUMN issuer DROP NOT NULL");
+    expect(sql).not.toMatch(/\b(?:DELETE|TRUNCATE|DROP\s+(?:TABLE|INDEX|COLUMN))\b/i);
   });
 });

@@ -17,7 +17,8 @@ $localTsxPath = Join-Path $databaseBin "tsx.CMD"
 $sharedMigrationCatalogPath = Join-Path $projectRoot "scripts\docker\migration-catalog.ts"
 $migrationRunnerPath = Join-Path $projectRoot "scripts\docker\migrate.ts"
 $expectedMigrationCatalog = @(
-  "0000_current_schema_baseline.sql"
+  "0000_current_schema_baseline.sql",
+  "0001_auth_issuer_nullable.sql"
 )
 
 if (-not (Test-Path -LiteralPath $environmentPath -PathType Leaf)) {
