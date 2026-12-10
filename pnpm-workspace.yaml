@@ -13,6 +13,9 @@ allowBuilds:
   sharp: true
   unrs-resolver: false
 overrides:
+  "cross-spawn@>=7.0.0 <7.1.2": "7.1.2"
+  "ws@>=8.0.0 <8.23.2": "8.23.2"
+  "minimatch@>=7.0.0 <11.0.12": "11.0.12"
   "vite": "7.3.7"
   # This plugin uses only globSync(pattern, { onlyDirectories: true }).
   # Keep the replacement version-scoped and regression-tested on upgrades.
