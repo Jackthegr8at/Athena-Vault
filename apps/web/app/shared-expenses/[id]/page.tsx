@@ -1,3 +1,4 @@
+import "../shared-expenses.css";
 import React from "react";
 import { notFound } from "next/navigation";
 import { ModulePage } from "../../components/module-page";

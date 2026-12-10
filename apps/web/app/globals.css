@@ -306,20 +306,20 @@ button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible
   .auth-form-column { min-width: 0; transform: none; }
 }
 @media (min-width: 1401px) and (max-width: 1600px) {
-  .auth-form-column { transform: translateX(clamp(50px, 30vw, 120px)) translateY(-3vh); }
+  .auth-form-column { transform: translateX(clamp(50px, 30vw, 120px)); }
   .auth-brand-panel { max-width: 440px; transform: translateX(clamp(80px, 40vw, 120px)) translateY(-7vh); }
 }
 @media (min-width: 1601px) and (max-width: 1800px) {
-  .auth-form-column { transform: translateX(clamp(80px, 40vw, 220px)) translateY(-8vh); }
+  .auth-form-column { transform: translateX(clamp(80px, 40vw, 220px)); }
   .auth-brand-panel { max-width: 440px; transform: translateX(clamp(80px, 40vw, 220px)) translateY(-11vh); }
 }
 @media (min-width: 1801px) and (max-width: 2000px) {
-  .auth-form-column { transform: translateX(clamp(80px, 50vw, 320px)) translateY(-10vh); }
+  .auth-form-column { transform: translateX(clamp(80px, 50vw, 320px)); }
   .auth-brand-panel { max-width: 440px; transform: translateX(clamp(80px, 40vw, 220px)) translateY(-13vh); }
 }
 @media (min-width: 2001px) {
   .auth-brand-panel { max-width: 440px; transform: translateX(clamp(80px, 40vw, 220px)) translateY(-15vh); }
-  .auth-form-column { transform: translateX(clamp(160px, 40vw, 420px)) translateY(-13vh); }
+  .auth-form-column { transform: translateX(clamp(160px, 40vw, 420px)); }
 }
 @media (max-width: 1020px) {
   .auth-page { overflow-y: auto; }

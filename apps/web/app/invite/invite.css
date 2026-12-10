@@ -1,0 +1,36 @@
+/* Keep the standalone invitation forms distinct from the split auth shell. */
+.auth-page.invite-auth-page {
+  display: grid;
+  align-content: start;
+  justify-items: center;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+.invite-auth-page > .auth-card {
+  justify-self: center;
+  width: min(100%, 500px);
+}
+
+.invite-auth-page .login-form label > input {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 48px;
+  padding: 10px 12px;
+  border: 1px solid var(--gold-ink);
+  border-radius: 9px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 14px;
+}
+
+.invite-auth-page .login-form label > input:focus-visible {
+  outline: 2px solid var(--gold-ink);
+  outline-offset: 2px;
+}
+
+@media (max-width: 720px) {
+  .invite-auth-page .login-form label > input {
+    font-size: 16px;
+  }
+}

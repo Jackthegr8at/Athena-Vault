@@ -1,4 +1,4 @@
-import "./login.css";
+import "../components/auth-entry.css";
 import Image from "next/image";
 import { preload } from "react-dom";
 import { Landmark, ShieldCheck, TrendingUp } from "lucide-react";

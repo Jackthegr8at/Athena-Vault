@@ -449,9 +449,9 @@ export function RecurringCashFlowManager({ series, accountOptions, todayIso }: R
     [orderedSeries, accountOptions],
   );
   const jumpListRef = useRef<HTMLDivElement>(null);
-  // Keep the first render visually stable; the layout effect then tightens
-  // this count to the exact width available before the browser paints.
-  const [visibleJumpCount, setVisibleJumpCount] = useState(Math.min(5, jumpLinks.length));
+  // Start with the compact overflow control; the layout effect then reveals
+  // the links that fit the available width.
+  const [visibleJumpCount, setVisibleJumpCount] = useState(0);
   const visibleJumpLinks = jumpLinks.slice(0, visibleJumpCount);
   const overflowJumpLinks = jumpLinks.slice(visibleJumpCount);
 
@@ -548,7 +548,7 @@ export function RecurringCashFlowManager({ series, accountOptions, todayIso }: R
         <section className="recurring-series-detail-panel" aria-label="Selected recurring series">
           {jumpLinks.length > 0 ? <nav className="recurring-panel-header recurring-series-jump" aria-label="Jump to recurring series">
             <div className="recurring-series-jump-head"><strong>Jump to series</strong><span>{activeSeriesCount} active · {filteredSeries.length} shown</span></div>
-            <div ref={jumpListRef} className="recurring-series-jump-list">
+            <div ref={jumpListRef} className={`recurring-series-jump-list${visibleJumpCount === 0 ? " is-overflow-only" : ""}`}>
               <div className="recurring-series-jump-measure" aria-hidden="true">{jumpLinks.map((link) => <span key={link.id} className={`recurring-series-jump-chip${link.state === "ended" ? " is-ended" : ""}${link.home ? " is-home" : ""}`} data-recurring-jump-measure><span className="recurring-series-jump-chip-text"><strong>{link.name}</strong><em>{link.account}</em></span>{link.home ? <small>Home</small> : null}{link.state !== "active" ? <small>{link.state}</small> : null}</span>)}</div>
               {visibleJumpLinks.map((link) => <a key={link.id} className={`recurring-series-jump-chip${link.state === "ended" ? " is-ended" : ""}${link.home ? " is-home" : ""}`} href={`#${recurringSeriesAnchorId(link.id)}`} onClick={(event) => { event.preventDefault(); selectSeries(link.id); }}><span className="recurring-series-jump-chip-text"><strong>{link.name}</strong><em>{link.account}</em></span>{link.home ? <small>Home</small> : null}{link.state !== "active" ? <small>{link.state}</small> : null}</a>)}
               {overflowJumpLinks.length > 0 ? <details className="recurring-series-jump-more-wrap" open={jumpMenuOpen} onToggle={(event) => setJumpMenuOpen(event.currentTarget.open)}><summary className="recurring-series-jump-chip recurring-series-jump-more">+{overflowJumpLinks.length} more<ChevronDown aria-hidden="true" size={15} strokeWidth={1.8} /></summary><div className="recurring-series-jump-more-menu" aria-label="More recurring series">{overflowJumpLinks.map((link) => <a key={link.id} className={`recurring-series-jump-more-item${link.state === "ended" ? " is-ended" : ""}`} href={`#${recurringSeriesAnchorId(link.id)}`} onClick={(event) => { event.preventDefault(); selectSeries(link.id); }}><span><strong>{link.name}</strong><small>{link.account}</small></span><ChevronRight aria-hidden="true" size={15} strokeWidth={1.8} /></a>)}</div></details> : null}

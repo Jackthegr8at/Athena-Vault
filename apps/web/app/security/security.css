@@ -1,7 +1,7 @@
 .public-security-page { min-height: 100svh; padding: 28px 22px 48px; background: var(--paper); color: var(--ink); }
 .public-security-shell { width: min(100%, 1080px); margin: 0 auto; }
 .public-security-header { display: flex; align-items: center; justify-content: space-between; gap: 18px; }
-.public-security-brand { display: inline-flex; align-items: center; }
+.public-security-brand { display: inline-flex; align-items: center; padding: 8px 10px; border-radius: 10px; background: var(--navy); }
 .public-security-brand img { display: block; width: 180px; height: auto; }
 .public-security-return { display: inline-flex; align-items: center; min-height: 38px; padding: 8px 13px; border: 1px solid var(--navy); border-radius: 9px; background: var(--navy); color: var(--gold-light); font-size: 10px; font-weight: 800; text-decoration: none; }
 .public-security-return:hover { background: var(--navy-soft); border-color: var(--navy-soft); }

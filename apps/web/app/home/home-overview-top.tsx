@@ -150,7 +150,7 @@ export function HomeOverviewTop({
         </div>
 
         <article className="home-glance-card">
-          <Image src="/brand/athena-vault-background-mountains-houses.png" alt="" width={713} height={459} sizes="300px" className="home-glance-art" aria-hidden="true" loading="eager" fetchPriority="high" />
+          <Image src="/brand/athena-vault-background-mountains-houses.png" alt="" width={713} height={459} unoptimized className="home-glance-art" aria-hidden="true" loading="eager" fetchPriority="high" />
           <div className="home-glance-head"><p className="eyebrow">At a glance</p></div>
           <div className="home-glance-list">
             <HomeGlanceRow icon={ArrowLeftRight} label="Cash Flow coverage" value={cashFlowLinked ? "Covered" : "Not linked"} tone={cashFlowLinked ? "positive" : "neutral"} />

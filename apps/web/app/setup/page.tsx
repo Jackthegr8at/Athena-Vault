@@ -1,3 +1,4 @@
+import "../components/auth-entry.css";
 import Image from "next/image";
 import { Landmark, ShieldCheck, TrendingUp } from "lucide-react";
 import { redirect } from "next/navigation";

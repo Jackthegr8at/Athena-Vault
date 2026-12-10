@@ -1,0 +1,10 @@
+.recurring-series-jump-list.is-overflow-only .recurring-series-jump-more-wrap {
+  position: static;
+}
+
+.recurring-series-jump-list.is-overflow-only .recurring-series-jump-more-menu {
+  left: 0;
+  right: auto;
+  width: min(330px, 100%);
+  max-width: 100%;
+}

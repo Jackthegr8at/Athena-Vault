@@ -1,3 +1,4 @@
+import "../../invite/invite.css";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { requireAuthenticatedUser } from "../../../lib/server/auth-session";
@@ -16,7 +17,7 @@ export default async function InvitePage() {
   }
 
   return (
-    <main className="main auth-page">
+    <main className="main auth-page invite-auth-page">
       <section className="card auth-card" aria-labelledby="invite-heading">
         <div className="top-actions" style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "1rem" }}>
           <Link className="account-secondary-button" href="/">← Home</Link>

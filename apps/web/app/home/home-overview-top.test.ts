@@ -93,7 +93,7 @@ describe("Home top presentation", () => {
     expect(image?.getAttribute("src")).toBe("/brand/athena-vault-background-mountains-houses.png");
     expect(image?.getAttribute("width")).toBe("713");
     expect(image?.getAttribute("height")).toBe("459");
-    expect(image?.getAttribute("sizes")).toBe("300px");
+    expect(image?.getAttribute("srcset")).toBeNull();
     expect(image?.getAttribute("loading")).toBe("eager");
     expect(image?.getAttribute("fetchpriority")).toBe("high");
     expect(image?.getAttribute("alt")).toBe("");
