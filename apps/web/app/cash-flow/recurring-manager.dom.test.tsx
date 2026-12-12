@@ -77,15 +77,16 @@ describe("RecurringCashFlowManager derived and keyed state", () => {
 
   it("opens first-use creation and closes it when series data arrives", async () => {
     await dom.render(<RecurringCashFlowManager series={[]} accountOptions={accountOptions} todayIso="2026-09-22" />);
-    expect(dom.container.querySelector("[role='dialog']")).not.toBeNull();
-    expect(dom.get<HTMLInputElement>('input[name="kind"]').value).toBe("income");
-    expect(dom.get<HTMLInputElement>('input[name="frequency"]').value).toBe("biweekly");
-    expect(dom.get<HTMLInputElement>('input[name="accountId"]').value).toBe("account-1");
-    expect(dom.get<HTMLInputElement>('input[name="startsOn"]').value).toBe("2026-09-22");
-    expect(dom.get<HTMLElement>(".recurring-create-dialog").textContent).toContain("Add a recurring payment series");
+    const dialog = document.body.querySelector<HTMLElement>(".recurring-create-dialog")!;
+    expect(dialog.closest(".recurring-create-modal-backdrop")?.parentElement).toBe(document.body);
+    expect(dialog.querySelector<HTMLInputElement>('input[name="kind"]')?.value).toBe("income");
+    expect(dialog.querySelector<HTMLInputElement>('input[name="frequency"]')?.value).toBe("biweekly");
+    expect(dialog.querySelector<HTMLInputElement>('input[name="accountId"]')?.value).toBe("account-1");
+    expect(dialog.querySelector<HTMLInputElement>('input[name="startsOn"]')?.value).toBe("2026-09-22");
+    expect(dialog.textContent).toContain("Add a recurring payment series");
 
     await dom.render(<RecurringCashFlowManager series={[series(1)]} accountOptions={accountOptions} todayIso="2026-09-22" />);
-    expect(dom.container.querySelector("[role='dialog']")).toBeNull();
+    expect(document.body.querySelector(".recurring-create-dialog")).toBeNull();
   });
 
   it("keeps filter pagination at page one and selects a matching detail", async () => {
@@ -113,17 +114,17 @@ describe("RecurringCashFlowManager derived and keyed state", () => {
     </>);
     await click(dom.get<HTMLButtonElement>("button.recurring-header-create"));
 
-    const dialog = dom.get<HTMLElement>("section.recurring-create-dialog");
+    const dialog = document.body.querySelector<HTMLElement>("section.recurring-create-dialog")!;
     expect(dialog.getAttribute("role")).toBe("dialog");
     expect(dialog.getAttribute("aria-modal")).toBe("true");
     expect(dialog.textContent).toContain("Series details");
     expect(dialog.textContent).toContain("Schedule settings");
     expect(dialog.textContent).toContain("Occurrence preview");
-    expect(dom.get<HTMLInputElement>('input[name="kind"]').value).toBe("expense");
-    expect(dom.get<HTMLInputElement>('input[name="frequency"]').value).toBe("monthly");
-    expect(dom.get<HTMLTextAreaElement>('textarea[name="note"]').maxLength).toBe(250);
-    await click(dom.get<HTMLButtonElement>('button[aria-label="Close add recurring series"]'));
-    expect(dom.container.querySelector("section.recurring-create-dialog")).toBeNull();
+    expect(dialog.querySelector<HTMLInputElement>('input[name="kind"]')?.value).toBe("expense");
+    expect(dialog.querySelector<HTMLInputElement>('input[name="frequency"]')?.value).toBe("monthly");
+    expect(dialog.querySelector<HTMLTextAreaElement>('textarea[name="note"]')?.maxLength).toBe(250);
+    await click(dialog.querySelector<HTMLButtonElement>('button[aria-label="Close add recurring series"]')!);
+    expect(document.body.querySelector("section.recurring-create-dialog")).toBeNull();
   });
 
   it("keeps destructive delete errors inside the required-confirmation dialog", async () => {

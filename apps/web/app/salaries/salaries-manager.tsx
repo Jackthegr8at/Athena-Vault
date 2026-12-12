@@ -232,7 +232,7 @@ function SnapshotRow({ snapshot, totalPayPeriods, latest, showRrq }: { readonly 
   const { editing, setEditing, updateState, updateAction, updatePending, deleteState, deleteAction, deletePending } = useSnapshotEditor();
   const percent = progressPercent(snapshot.completedPayNumber, totalPayPeriods);
   return <>
-    <tr className={latest ? "is-latest" : undefined}>
+    <tr className={latest ? "is-latest" : "is-history-snapshot"}>
       <th scope="row">{snapshot.snapshotOn}</th>
       <td data-label="Progress"><div className="salary-snapshot-progress"><span className="salary-mini-progress-ring" style={{ background: progressRingBackground(percent) }} aria-hidden="true" /><span><strong>{snapshot.completedPayNumber} / {totalPayPeriods}</strong><small>{percent.toFixed(2)}%</small></span></div>{snapshot.completedPayNumberOverride !== null ? <span className="salary-override-label">Override</span> : null}</td>
       <td data-label="Federal gross"><strong>{money(snapshot.federalCumulativeMinor)}</strong><small className={snapshot.federalDeltaMinor !== null && snapshot.federalDeltaMinor < 0 ? "salary-negative" : "salary-positive"}>{signedMoney(snapshot.federalDeltaMinor)}</small></td>
@@ -242,7 +242,7 @@ function SnapshotRow({ snapshot, totalPayPeriods, latest, showRrq }: { readonly 
       {showRrq ? <td data-label="RRQ contribution YTD"><strong>{money(snapshot.rrqContributionYtdMinor)}</strong></td> : null}
       <td data-label="Actions"><SnapshotActions editing={editing} onToggleEditing={() => setEditing((value) => !value)} /></td>
     </tr>
-    {editing ? <tr className="salary-edit-row"><td colSpan={showRrq ? 8 : 7}><SnapshotEditorForm showRrq={showRrq} snapshot={snapshot} totalPayPeriods={totalPayPeriods} updateAction={updateAction} updatePending={updatePending} updateState={updateState} deleteAction={deleteAction} deletePending={deletePending} deleteState={deleteState} onCancel={() => setEditing(false)} /></td></tr> : null}
+    {editing ? <tr className={latest ? "salary-edit-row" : "salary-edit-row is-history-snapshot"}><td colSpan={showRrq ? 8 : 7}><SnapshotEditorForm showRrq={showRrq} snapshot={snapshot} totalPayPeriods={totalPayPeriods} updateAction={updateAction} updatePending={updatePending} updateState={updateState} deleteAction={deleteAction} deletePending={deletePending} deleteState={deleteState} onCancel={() => setEditing(false)} /></td></tr> : null}
   </>;
 }
 
@@ -468,26 +468,47 @@ function SnapshotForm({ year, showRrq }: { readonly year: SalaryYearPresentation
   return <form action={action} className="salary-form-grid"><input type="hidden" name="salaryYearId" value={year.id} /><div><label htmlFor="salary-snapshot-date">Pay date</label><input id="salary-snapshot-date" name="snapshotOn" type="date" min={`${year.taxYear}-01-01`} max={`${year.taxYear}-12-31`} required /><FieldError state={state} field="snapshotOn" /></div><div><label htmlFor="salary-federal">Federal cumulative gross</label><input id="salary-federal" name="federalCumulative" inputMode="decimal" placeholder="65,587.10" required /><FieldError state={state} field="federalCumulative" /></div><div><label htmlFor="salary-provincial">Provincial cumulative gross</label><input id="salary-provincial" name="provincialCumulative" inputMode="decimal" placeholder="67,153.59" required /><FieldError state={state} field="provincialCumulative" /></div>{showRrq ? <div><label htmlFor="salary-rrq">RRQ contribution YTD <span>(optional)</span></label><input id="salary-rrq" name="rrqContributionYtd" inputMode="decimal" placeholder="3,650.00" /><FieldError state={state} field="rrqContributionYtd" /></div> : null}<div><label htmlFor="salary-pay-override">Completed pay override <span>(optional)</span></label><input id="salary-pay-override" name="completedPayNumberOverride" type="number" min={1} max={year.totalPayPeriods} placeholder="Derived from payday" /><FieldError state={state} field="completedPayNumberOverride" /></div><div className="salary-form-wide"><label htmlFor="salary-snapshot-note">Note <span>(optional)</span></label><input id="salary-snapshot-note" name="note" maxLength={500} /></div><div className="salary-form-actions"><button className="salary-primary-button" type="submit" disabled={pending}>{pending ? "Saving…" : "Save snapshot"}</button><ActionMessage state={state} /></div></form>;
 }
 
+function SnapshotTimelineTable({
+  snapshots,
+  totalPayPeriods,
+  showRrq,
+  latestSnapshotId,
+  caption,
+}: {
+  readonly snapshots: readonly SalarySnapshotPresentation[];
+  readonly totalPayPeriods: number;
+  readonly showRrq: boolean;
+  readonly latestSnapshotId: string | null;
+  readonly caption: string;
+}) {
+  return <div className="salary-table-wrap">
+    <table className="salary-timeline-table">
+      <caption className="sr-only">{caption}</caption>
+      <thead>
+        <tr>
+          <th scope="col">Pay date</th>
+          <th scope="col">Progress</th>
+          <th scope="col">Federal gross</th>
+          <th scope="col">Federal projection</th>
+          <th scope="col">Provincial gross</th>
+          <th scope="col">Provincial projection</th>
+          {showRrq ? <th scope="col">RRQ contribution YTD</th> : null}
+          <th scope="col"><span className="sr-only">Actions</span></th>
+        </tr>
+      </thead>
+      <tbody>{snapshots.map((snapshot) => <SnapshotRow showRrq={showRrq} key={snapshot.id} snapshot={snapshot} totalPayPeriods={totalPayPeriods} latest={snapshot.id === latestSnapshotId} />)}</tbody>
+    </table>
+  </div>;
+}
+
 function SnapshotTimeline({ year, showRrq }: { readonly year: SalaryYearPresentation; readonly showRrq: boolean }) {
+  const [historyExpanded, setHistoryExpanded] = useState(false);
   const rows = [...year.snapshots].sort((left, right) => right.snapshotOn.localeCompare(left.snapshotOn));
+  const latestSnapshot = rows[0] ?? null;
   return <>
-    <div className="salary-table-wrap">
-      <table className="salary-timeline-table">
-        <caption className="sr-only">{year.taxYear} salary snapshots</caption>
-        <thead>
-          <tr>
-            <th scope="col">Pay date</th>
-            <th scope="col">Progress</th>
-            <th scope="col">Federal gross</th>
-            <th scope="col">Federal projection</th>
-            <th scope="col">Provincial gross</th>
-            <th scope="col">Provincial projection</th>
-            {showRrq ? <th scope="col">RRQ contribution YTD</th> : null}
-            <th scope="col"><span className="sr-only">Actions</span></th>
-          </tr>
-        </thead>
-        <tbody>{rows.map((snapshot, index) => <SnapshotRow showRrq={showRrq} key={snapshot.id} snapshot={snapshot} totalPayPeriods={year.totalPayPeriods} latest={index === 0} />)}</tbody>
-      </table>
+    <div className={"salary-timeline-history" + (historyExpanded ? " is-expanded" : "")}>
+      <SnapshotTimelineTable snapshots={rows} totalPayPeriods={year.totalPayPeriods} showRrq={showRrq} latestSnapshotId={latestSnapshot?.id ?? null} caption={String(year.taxYear) + " salary snapshots"} />
+      {rows.length > 1 ? <button className="salary-history-toggle" type="button" aria-expanded={historyExpanded} onClick={() => setHistoryExpanded((value) => !value)}>{historyExpanded ? "Hide previous snapshots" : <>Show {rows.length - 1} previous snapshots</>}</button> : null}
     </div>
     {rows.length === 0 ? <div className="salary-empty">A current cumulative pay-stub value is enough to begin. You do not need to recreate every historical paycheck.</div> : null}
   </>;
@@ -571,6 +592,7 @@ export function SalariesManager({ years, selectedYear, availableYears, selectedT
       <button type="button" className="salary-secondary-button" aria-pressed={showRrq} aria-describedby="salary-rrq-preference-help" onClick={toggleRrq}>
         {showRrq ? "Hide" : "Show"} Québec — RRQ/QPP
       </button>
+      {selectedYear && showRrq ? <a className="salary-rrq-shortcut" href="#rrq-tracker-heading">Go to RRQ tracker</a> : null}
       <p id="salary-rrq-preference-help">Optional Québec contribution tracking, not CPP/RPC. Hiding it keeps saved contributions and salary tracking unchanged.</p>
     </div>
 

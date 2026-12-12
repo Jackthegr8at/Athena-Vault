@@ -12,7 +12,7 @@ export function AppMobileNav({ active, isAdmin, isDemo = false }: { readonly act
     <nav className="mobile-nav">
       {mainNav.map((item) => (
         <Link href={item.href} key={item.label} className={item.label === active ? "active" : ""}>
-          {item.short}
+          <span className="mobile-nav-link-label">{item.short}</span>
         </Link>
       ))}
       <button

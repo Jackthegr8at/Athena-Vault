@@ -80,6 +80,12 @@ const props = {
 
 const dom = createDomTestRoot();
 
+function overlayElement<T extends Element>(selector: string): T {
+  const element = document.body.querySelector<T>(selector);
+  if (!element) throw new Error("Missing overlay element: " + selector);
+  return element;
+}
+
 describe("AnnualExpenseManager action boundaries", () => {
   it("closes the mobile add sheet after successful expense creation", async () => {
     mocks.createAnnualExpenseAction.mockResolvedValueOnce({ ok: true, message: "Expense added.", fieldErrors: {} });
@@ -98,19 +104,19 @@ describe("AnnualExpenseManager action boundaries", () => {
     mocks.mutateAnnualExpensePaymentAction.mockResolvedValueOnce({ ok: true, message: "Payment saved.", fieldErrors: {} });
     await dom.render(React.createElement(AnnualExpenseManager, props));
     await click(dom.get<HTMLButtonElement>("button.annual-manage-trigger"));
-    const paymentsTab = Array.from(dom.container.querySelectorAll<HTMLButtonElement>(".annual-modal-tab"))
+    const paymentsTab = Array.from(document.body.querySelectorAll<HTMLButtonElement>(".annual-modal-tab"))
       .find((button) => button.textContent?.startsWith("Payments"));
     if (!paymentsTab) throw new Error("Missing Payments tab");
     await click(paymentsTab);
-    await click(dom.get<HTMLButtonElement>(".annual-payment-row button"));
+    await click(overlayElement<HTMLButtonElement>(".annual-payment-row button"));
 
-    const form = dom.get<HTMLFormElement>(".annual-modal-body form.annual-modal-form");
+    const form = overlayElement<HTMLFormElement>(".annual-modal-body form.annual-modal-form");
     expect(form.querySelector<HTMLInputElement>('input[name="mode"]')?.value).toBe("update");
     await act(async () => {
       form.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
     });
 
-    expect(dom.get<HTMLFormElement>(".annual-modal-body form.annual-modal-form").querySelector<HTMLInputElement>('input[name="mode"]')?.value).toBe("create");
+    expect(overlayElement<HTMLFormElement>(".annual-modal-body form.annual-modal-form").querySelector<HTMLInputElement>('input[name="mode"]')?.value).toBe("create");
   });
 
   it("keeps expense searches independent for each budget", async () => {
@@ -212,13 +218,13 @@ describe("AnnualExpenseManager action boundaries", () => {
     }));
     await click(dom.get<HTMLButtonElement>("button.annual-manage-trigger"));
 
-    expect(dom.get<HTMLElement>("#annual-remainder-transfer-title").textContent)
+    expect(overlayElement<HTMLElement>("#annual-remainder-transfer-title").textContent)
       .toBe("Move the unused amount to the next matching expense");
-    const form = dom.get<HTMLFormElement>("form.annual-remainder-transfer-form");
+    const form = overlayElement<HTMLFormElement>("form.annual-remainder-transfer-form");
     expect(new FormData(form).get("annualExpenseId")).toBe("expense-1");
     expect(new FormData(form).get("taxYear")).toBe("2026");
     expect(new FormData(form).get("confirm")).toBe("true");
-    expect(dom.get<HTMLElement>(".annual-remainder-transfer-heading").textContent)
+    expect(overlayElement<HTMLElement>(".annual-remainder-transfer-heading").textContent)
       .toContain("Payments already recorded stay with this expense.");
     expect(form.textContent).toContain("does not create a payment or alter the payment ledger");
 

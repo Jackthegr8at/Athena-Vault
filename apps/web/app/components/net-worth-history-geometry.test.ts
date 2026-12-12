@@ -33,6 +33,12 @@ const points: readonly NetWorthHistoryPoint[] = [
   },
 ];
 
+const monthlyPoints: readonly NetWorthHistoryPoint[] = Array.from({ length: 8 }, (_, index) => ({
+  ...points[0]!,
+  asOf: `2026-${String(index + 1).padStart(2, "0")}-01`,
+  netWorthMinor: index * 100_000,
+}));
+
 const netWorthSeries = SERIES_CONFIG.find((series) => series.key === "netWorth")!;
 
 describe("net-worth-history-geometry", () => {
@@ -52,6 +58,14 @@ describe("net-worth-history-geometry", () => {
       lowerBound: 0,
       upperBound: 100_000,
     });
+  });
+
+  it("uses the requested width and limits date ticks for compact charts", () => {
+    const geometry = buildChartGeometry(monthlyPoints, 360, 4);
+
+    expect(geometry.positions[0]?.x).toBe(CHART_MARGIN.left);
+    expect(geometry.positions[geometry.positions.length - 1]?.x).toBe(360 - CHART_MARGIN.right);
+    expect(geometry.dateTickIndices).toEqual([0, 2, 5, 7]);
   });
 
   it("produces stable exact SVG curve, series, and filled-area paths", () => {

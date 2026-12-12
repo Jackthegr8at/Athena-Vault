@@ -318,16 +318,18 @@ export function CalculationWorkbench({ workbooks, selectedWorkbook, isDemo, migr
         </div>
         <div className="workbook-intro-boundary"><LockKeyhole size={16} aria-hidden="true" /><span>Separate from Athena data</span></div>
       </div>
-      <div className={`workbook-shell ${isExpanded ? "is-expanded" : ""}`}>
+      <div className={`workbook-shell ${isExpanded ? "is-expanded" : ""}${workbooks.length === 0 ? " is-empty" : ""}`}>
         <aside className="workbook-sidebar card" aria-label="Saved workbooks">
           <div className="workbook-sidebar-head">
             <div>
               <p className="eyebrow">Your workbooks</p>
               <p className="workbook-sidebar-count">{workbooks.length} saved {workbooks.length === 1 ? "workbook" : "workbooks"}</p>
             </div>
-            <button type="button" className="workbook-add-button" onClick={createWorkbook} disabled={isDemo || migrationRequired || isPending} aria-label="Create workbook" title={isDemo ? "The demo is read-only" : migrationRequired ? "Apply the latest database migration first" : "Create workbook"}>
-              <Plus size={17} aria-hidden="true" />
-            </button>
+            {workbooks.length > 0 ? (
+              <button type="button" className="workbook-add-button" onClick={createWorkbook} disabled={isDemo || migrationRequired || isPending} aria-label="Create workbook" title={isDemo ? "The demo is read-only" : migrationRequired ? "Apply the latest database migration first" : "Create workbook"}>
+                <Plus size={17} aria-hidden="true" />
+              </button>
+            ) : null}
           </div>
 
           {isDemo ? <p className="workbook-demo-note"><LockKeyhole size={14} aria-hidden="true" /> Demo workbooks are read-only.</p> : null}
@@ -348,7 +350,6 @@ export function CalculationWorkbench({ workbooks, selectedWorkbook, isDemo, migr
             ))}
           </div>
 
-          {!workbooks.length ? <div className="workbook-sidebar-empty"><FileSpreadsheet size={25} aria-hidden="true" /><p>{migrationRequired ? "Saved workbooks are unavailable until the database is updated." : "Your saved workbooks will appear here."}</p></div> : null}
         </aside>
 
         <div ref={workbookEditorRef} className="workbook-editor-shell card">
@@ -408,7 +409,7 @@ export function CalculationWorkbench({ workbooks, selectedWorkbook, isDemo, migr
               <p className="eyebrow">Calculation workbench</p>
               <h3>{migrationRequired ? "Update the local database" : "Start a private workbook"}</h3>
               <p>{migrationRequired ? "The workbench is ready, but saved workbooks need the latest additive database migration first." : "Create a saved sheet for formulas, comparisons, and temporary planning. It stays outside Accounts, Cash Flow, Annual Expenses, and Investments."}</p>
-              <button type="button" className="account-primary-button" onClick={createWorkbook} disabled={isDemo || migrationRequired || isPending}><Plus size={17} aria-hidden="true" />{isDemo ? "Read-only demo" : migrationRequired ? "Database migration required" : "Create workbook"}</button>
+              <button type="button" className="account-primary-button workbook-add-button" aria-label="Create workbook" onClick={createWorkbook} disabled={isDemo || migrationRequired || isPending}><Plus size={17} aria-hidden="true" />{isDemo ? "Read-only demo" : migrationRequired ? "Database migration required" : "Create workbook"}</button>
               {status === "error" && message ? <p className="workbook-action-error" role="alert">{message}</p> : null}
             </div>
           )}

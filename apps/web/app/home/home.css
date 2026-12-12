@@ -32,6 +32,7 @@
 }
 .home-timeline-table th, .home-timeline-table td { border-top: 1px solid var(--line); border-right: 1px solid var(--line); padding: 10px; text-align: right; vertical-align: middle; font-size: 11px; font-family: var(--font-numeric); font-variant-numeric: tabular-nums; }
 .home-timeline-table thead th { position: sticky; top: 0; z-index: 4; border-top: 0; border-bottom: 1px solid var(--gold); background: #FCF9F1; color: var(--muted); font-size: 10px; letter-spacing: .06em; text-transform: uppercase; white-space: nowrap; }
+.home-timeline-table thead th.home-timeline-wrap-heading { white-space: normal; line-height: 1.2; overflow-wrap: normal; }
 .home-timeline-table tr > :last-child { border-right: 0; }
 .home-timeline-table tbody th { color: var(--ink); font-weight: 800; }
 .home-timeline-date-column { width: 116px; min-width: 116px; text-align: left !important; position: sticky; left: 0; z-index: 3; background: var(--surface); }
@@ -740,4 +741,42 @@
   .home-cash-flow-summary { min-height: 0; padding: 16px 0 0; border-top: 1px solid var(--line); border-left: 0; }
   .home-cash-flow-heading small { max-width: none; white-space: normal; }
   .home-cash-flow-summary a { margin-left: 60px; white-space: nowrap; }
+}
+
+@media (min-width: 721px) and (max-width: 1024px) {
+  .home-mobile-disclosure {
+    display: block !important;
+    min-width: 0;
+    margin-top: 12px;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    background: var(--surface);
+    box-shadow: var(--shadow);
+  }
+
+  .home-mobile-disclosure-trigger {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    align-items: center;
+    gap: 10px;
+    min-height: 68px;
+    padding: 13px 16px;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+
+  .home-mobile-disclosure-trigger:focus-visible { outline: 2px solid var(--gold); outline-offset: -3px; border-radius: 8px; }
+  .home-mobile-disclosure[data-open="true"] > .home-mobile-disclosure-trigger { border-bottom: 1px solid var(--line); background: #FCF9F1; }
+  .home-mobile-disclosure-copy { display: grid; gap: 3px; min-width: 0; }
+  .home-mobile-disclosure-eyebrow { color: var(--gold-ink); font-size: 12px; font-weight: 800; letter-spacing: .1em; line-height: 1.2; text-transform: uppercase; }
+  .home-mobile-disclosure-title { overflow-wrap: anywhere; color: var(--ink); font-size: 16px; font-weight: 800; line-height: 1.2; }
+  .home-mobile-disclosure-meta { color: var(--muted); font-size: 12px; line-height: 1.2; text-align: right; white-space: nowrap; }
+  .home-mobile-disclosure-chevron { color: var(--gold-ink); transition: transform .18s ease; }
+  .home-mobile-disclosure[data-open="true"] .home-mobile-disclosure-chevron { transform: rotate(180deg); }
+  .home-mobile-disclosure > .home-mobile-disclosure-body { display: block !important; box-sizing: border-box; min-width: 0; padding: 14px 16px 18px !important; }
+  .home-mobile-disclosure[data-open="false"] > .home-mobile-disclosure-body { display: none !important; }
+  .home-mobile-disclosure-body > .home-property-card,
+  .home-mobile-disclosure-body > .maintenance-card,
+  .home-mobile-disclosure-body > .home-household-expenses { margin-top: 0; }
 }

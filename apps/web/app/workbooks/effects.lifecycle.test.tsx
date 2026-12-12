@@ -178,6 +178,18 @@ describe("Univer editor lifecycle", () => {
 describe("workbook selection lifecycle", () => {
   const renderWorkbench = (value: CalculationWorkbookSummary | null) => dom.render(<CalculationWorkbench selectedWorkbook={value} workbooks={value ? [value] : []} isDemo={false} migrationRequired={false} />);
 
+  it.each([
+    { isDemo: false, migrationRequired: false, disabled: false },
+    { isDemo: true, migrationRequired: false, disabled: true },
+    { isDemo: false, migrationRequired: true, disabled: true },
+  ])("keeps a single labeled action in the empty workbench (demo $isDemo, migration $migrationRequired)", async ({ isDemo, migrationRequired, disabled }) => {
+    await dom.render(<CalculationWorkbench selectedWorkbook={null} workbooks={[]} isDemo={isDemo} migrationRequired={migrationRequired} />);
+    expect(dom.container.querySelectorAll(".workbook-add-button")).toHaveLength(1);
+    const create = dom.get<HTMLButtonElement>(".workbook-empty-state .workbook-add-button");
+    expect(create.disabled).toBe(disabled);
+    expect(create.textContent).toContain(isDemo ? "Read-only demo" : migrationRequired ? "Database migration required" : "Create workbook");
+  });
+
   it("keeps a dirty name, snapshot, and live save callback on same-workbook server refreshes", async () => {
     await renderWorkbench(selected);
     const input = dom.get<HTMLInputElement>("#calculation-workbook-name");

@@ -1,6 +1,7 @@
 "use client";
 
-import { useActionState, useEffect, useRef, useState, type ReactNode } from "react";
+import { useActionState, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 import Image from "next/image";
 import { ArrowLeftRight, CalendarDays, DollarSign, Eye, Landmark, Pencil, RefreshCw, Sparkles, X, type LucideIcon } from "lucide-react";
 import { createRecurringSeriesAction } from "./recurring-actions";
@@ -12,6 +13,9 @@ import { ManagerMessage, frequencyLabel, type RecurringManagerAccountOption } fr
 const frequencies = ["weekly", "biweekly", "monthly", "quarterly", "annual"] as const;
 
 const RECURRING_CREATE_OPEN_EVENT = "athena:open-recurring-create";
+const subscribeToPortalTarget = () => () => {};
+const getPortalTarget = () => document.body;
+const getServerPortalTarget = () => null;
 
 export const frequencyDropdownOptions: readonly InvestmentDropdownOption[] = frequencies.map((frequency) => ({ value: frequency, label: frequencyLabel(frequency) }));
 
@@ -154,6 +158,7 @@ export function RecurringCreateDialog({ accountOptions, todayIso, open = false, 
   const [createState, createAction, createPending] = useActionState(createRecurringSeriesAction, initialCashFlowActionState);
   const [frequencyTouched, setFrequencyTouched] = useState(false);
   const [createOpen, setCreateOpen] = useState(open);
+  const portalTarget = useSyncExternalStore(subscribeToPortalTarget, getPortalTarget, getServerPortalTarget);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
   const [form, setForm] = useState<RecurringCreateFormValues>({ name: "", kind: firstUse ? "income" : "expense", amount: "", frequency: firstUse ? "biweekly" : "monthly", weekdayAdjustment: "none", startsOn: todayIso, endsOn: "", note: "", accountId: firstUse ? accountOptions[0]?.id ?? "" : "", fromAccountId: "", toAccountId: "" });
   useEffect(() => {
@@ -183,7 +188,7 @@ export function RecurringCreateDialog({ accountOptions, todayIso, open = false, 
   const nextOccurrenceOn = nextOccurrencePreview(form);
   const noteLimit = 250;
 
-  return createOpen ? <div id="recurring-create" className="recurring-create-modal-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setCreateOpen(false); }}>
+  return createOpen && portalTarget ? createPortal(<div id="recurring-create" className="recurring-create-modal-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setCreateOpen(false); }}>
     <section className="recurring-create-dialog" role="dialog" aria-modal="true" aria-labelledby="recurring-create-title">
       <RecurringCreateRail />
       <div className="recurring-create-content">
@@ -223,7 +228,7 @@ export function RecurringCreateDialog({ accountOptions, todayIso, open = false, 
             <div className="recurring-create-preview-grid">
               <div className="recurring-create-preview-card is-next-up"><div className="recurring-create-preview-card-head"><span>First occurrence</span><small>Next up</small></div><strong>{firstOccurrenceOn || "—"}</strong><em>{recurringPreviewWeekday(firstOccurrenceOn)}</em><CalendarDays aria-hidden="true" size={16} strokeWidth={1.8} /></div>
               <div className="recurring-create-preview-card"><div className="recurring-create-preview-card-head"><span>Next occurrence</span></div><strong>{nextOccurrenceOn || "—"}</strong><em>{recurringPreviewWeekday(nextOccurrenceOn)}</em><CalendarDays aria-hidden="true" size={16} strokeWidth={1.8} /></div>
-              <label className="recurring-create-preview-card recurring-create-end-card"><span className="recurring-create-preview-label">End occurrence <em>(optional)</em></span><span className="recurring-create-end-control"><input name="endsOn" type="date" value={form.endsOn} onChange={(event) => updateField("endsOn", event.target.value)} /><CalendarDays aria-hidden="true" size={16} strokeWidth={1.8} /></span><small>Leave blank to continue indefinitely.</small></label>
+              <label className="recurring-create-preview-card recurring-create-end-card"><span className="recurring-create-preview-label">End occurrence <em>(optional)</em></span><span className="recurring-create-end-control"><input name="endsOn" type="date" value={form.endsOn} onChange={(event) => updateField("endsOn", event.target.value)} /></span><small>Leave blank to continue indefinitely.</small></label>
             </div>
             <label className="recurring-create-note-field"><span className="recurring-create-note-label">Note <em>(optional)</em></span><textarea name="note" maxLength={noteLimit} rows={3} placeholder="Add any notes about this series…" value={form.note} onChange={(event) => updateField("note", event.target.value)} /><span className="recurring-create-note-meta"><small>This note is for your reference and won&apos;t affect scheduling.</small><small>{form.note.length} / {noteLimit}</small></span></label>
           </RecurringCreateSection>
@@ -232,5 +237,5 @@ export function RecurringCreateDialog({ accountOptions, todayIso, open = false, 
         </form>
       </div>
     </section>
-  </div> : <span id="recurring-create" className="recurring-create-anchor" aria-hidden="true" />;
+  </div>, portalTarget) : <span id="recurring-create" className="recurring-create-anchor" aria-hidden="true" />;
 }

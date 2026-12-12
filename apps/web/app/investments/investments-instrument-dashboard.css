@@ -1227,18 +1227,6 @@
   }
 
   .investment-instrument-hero-motto {
-    right: 24px;
-    left: 24px;
-  }
-}
-
-@media (max-width: 720px) {
-  .investment-instrument-hero-motto {
-    right: 22px;
-    bottom: 20px;
-    left: 22px;
-    gap: 10px;
-    font-size: 8px;
-    letter-spacing: .14em;
+    display: none;
   }
 }

@@ -49,7 +49,7 @@ export function MobileInvestmentWorkspace({
             <button className="investment-mobile-project-main" type="button" onClick={() => onOpen(project)}>
               <span className="investment-mobile-project-copy"><strong>{project.name}</strong><small>{project.mode === "calculator" ? "Calculator" : "Portfolio"} · {project.horizonYears} years</small></span>
               <span className="investment-mobile-project-endpoint"><strong>{money(project.rates.length ? project.endingBalanceMinor : null)}</strong><small>{project.rates.length} scenarios</small></span>
-              <span className="investment-mobile-project-arrow" aria-hidden="true">→</span>
+              <span className="investment-mobile-project-arrow">View <span aria-hidden="true">→</span></span>
             </button>
             <div className="investment-mobile-project-footer"><span className={`investment-mobile-status ${project.warningCount > 0 ? "is-warning" : ""}`}>{project.warningCount > 0 ? "Review inputs" : "Ready"}</span><div><button className="investment-secondary-button" type="button" onClick={(event) => { event.stopPropagation(); onEdit(project); }}>Edit</button><button className="investment-danger-button" type="button" onClick={(event) => { event.stopPropagation(); onDelete(project); }}>Delete</button></div></div>
           </article>;

@@ -449,7 +449,7 @@ function TimelineTable({ home, todayIso, onEditValue, onEditAnchor }: {
     {home.timeline.length > 0 ? <div className="home-timeline-viewport">
       <table className="home-timeline-table is-fluid">
         <caption className="sr-only">Home market value, mortgage projection, and equity timeline</caption>
-        <thead><tr><th scope="col" className="home-timeline-date-column">Date</th><th scope="col">Market value</th><th scope="col">Mortgage principal</th><th scope="col">Mortgage status</th><th scope="col">Payment</th><th scope="col">Interest</th><th scope="col">Principal portion</th><th scope="col">Home equity</th><th scope="col"><span className="sr-only">Actions</span></th></tr></thead>
+        <thead><tr><th scope="col" className="home-timeline-date-column">Date</th><th scope="col">Market value</th><th scope="col" className="home-timeline-wrap-heading">Mortgage principal</th><th scope="col" className="home-timeline-wrap-heading">Mortgage status</th><th scope="col">Payment</th><th scope="col">Interest</th><th scope="col" className="home-timeline-wrap-heading">Principal portion</th><th scope="col">Home equity</th><th scope="col"><span className="sr-only">Actions</span></th></tr></thead>
         <tbody>{visibleRows.map((row) => <tr key={row.asOf}>
           <th scope="row" data-label="Date" className="home-timeline-date-column">{displayDate(row.asOf)}<small>{row.asOf}</small></th>
           <td data-label="Market value"><span className="home-timeline-amount">{dollars(row.marketValueMinor)}</span><span className={`timeline-status-badge is-${row.marketValueStatus ?? "empty"}`}>{row.marketValueStatus === "actual" ? "Actual" : row.marketValueStatus === "projected" ? "Carried" : "No value"}</span></td>

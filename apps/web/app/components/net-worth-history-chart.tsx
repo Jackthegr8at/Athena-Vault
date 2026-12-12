@@ -1,7 +1,7 @@
 "use client";
 
 import { CalendarDays, CreditCard } from "lucide-react";
-import { memo, useCallback, useId, useMemo, useState, type KeyboardEvent } from "react";
+import { memo, useCallback, useId, useMemo, useState, useSyncExternalStore, type KeyboardEvent } from "react";
 import {
   NET_WORTH_HISTORY_DEFAULT_RANGE,
   type NetWorthHistoryChange,
@@ -48,6 +48,17 @@ import {
   CHART_WIDTH,
   type ChartPosition,
 } from "./net-worth-history-geometry";
+
+const MOBILE_CHART_QUERY = "(max-width: 720px)";
+function subscribeMobileChart(callback: () => void) {
+  if (typeof window.matchMedia !== "function") return () => {};
+  const query = window.matchMedia(MOBILE_CHART_QUERY);
+  query.addEventListener("change", callback);
+  return () => query.removeEventListener("change", callback);
+}
+function mobileChartSnapshot() {
+  return typeof window !== "undefined" && typeof window.matchMedia === "function" && window.matchMedia(MOBILE_CHART_QUERY).matches;
+}
 
 interface MetricCardProps {
   readonly points: readonly NetWorthHistoryPoint[];
@@ -382,6 +393,8 @@ function historyChartModelKey(model: NetWorthHistoryModel | null | undefined): s
 }
 
 export function NetWorthHistoryChart({ model, currentNetWorthMinor, currentLiabilitiesMinor, showMetricStack = true, showChangeSummary = true }: NetWorthHistoryChartProps) {
+  const isMobile = useSyncExternalStore(subscribeMobileChart, mobileChartSnapshot, () => false);
+  const chartWidth = isMobile ? 360 : CHART_WIDTH;
   const instanceId = useId().replace(/:/g, "");
   const titleId = `net-worth-history-title-${instanceId}`;
   const chartDescriptionId = `net-worth-history-chart-description-${instanceId}`;
@@ -415,7 +428,7 @@ export function NetWorthHistoryChart({ model, currentNetWorthMinor, currentLiabi
   const chartPoints = useMemo(() => visiblePoints.filter(pointHasAnyValue), [visiblePoints]);
   const currentPoints = useMemo(() => actualPoints(sortedPoints), [sortedPoints]);
   const rangeCurrentPoints = useMemo(() => actualPoints(chartPoints), [chartPoints]);
-  const chartGeometry = useMemo(() => buildChartGeometry(chartPoints), [chartPoints]);
+  const chartGeometry = useMemo(() => buildChartGeometry(chartPoints, chartWidth, isMobile ? 4 : 12), [chartPoints, chartWidth, isMobile]);
   const seriesPaths = useMemo(
     () => SERIES_CONFIG.map((series) => ({ series, paths: buildSeriesPaths(chartPoints, chartGeometry, series) })),
     [chartGeometry, chartPoints],
@@ -439,7 +452,7 @@ export function NetWorthHistoryChart({ model, currentNetWorthMinor, currentLiabi
     ? explicitFirstProjectedIndex
     : chartPoints.findIndex((point) => point.phase === "projected");
   const boundaryX = model && firstProjectedIndex >= 0
-    ? chartXForDate(model.evaluationDate, chartPoints, CHART_MARGIN.left, CHART_WIDTH - CHART_MARGIN.right)
+    ? chartXForDate(model.evaluationDate, chartPoints, CHART_MARGIN.left, chartWidth - CHART_MARGIN.right)
     : null;
 
   const handleRangeChange = (range: NetWorthHistoryRange) => {
@@ -479,14 +492,14 @@ export function NetWorthHistoryChart({ model, currentNetWorthMinor, currentLiabi
               <div className="net-worth-history-chart-column">
                 <Legend points={chartPoints} />
                 <div className="net-worth-history-chart-shell">
-                  <svg className="net-worth-history-svg" viewBox={`0 0 ${CHART_WIDTH} ${CHART_HEIGHT}`} preserveAspectRatio="none" role="group" aria-label="Total net worth over time" aria-describedby={chartDescriptionId} onMouseLeave={() => setActivePointIndex(null)}>
+                  <svg className="net-worth-history-svg" viewBox={`0 0 ${chartWidth} ${CHART_HEIGHT}`} preserveAspectRatio={isMobile ? "xMidYMid meet" : "none"} role="group" aria-label="Total net worth over time" aria-describedby={chartDescriptionId} onMouseLeave={() => setActivePointIndex(null)}>
                     <desc id={chartDescriptionId}>Four series share a date axis. A subtle boundary marks where projected values begin. Focus a date for exact point details.</desc>
                     <g className="net-worth-history-grid" aria-hidden="true">
                       {chartGeometry.axisTicks.map((tick, index) => {
                         const y = CHART_MARGIN.top + (index / (chartGeometry.axisTicks.length - 1)) * (CHART_HEIGHT - CHART_MARGIN.top - CHART_MARGIN.bottom);
                         return (
                           <g key={`axis-${index}`}>
-                            <line x1={CHART_MARGIN.left} x2={CHART_WIDTH - CHART_MARGIN.right} y1={y} y2={y} />
+                            <line x1={CHART_MARGIN.left} x2={chartWidth - CHART_MARGIN.right} y1={y} y2={y} />
                             <text x={CHART_MARGIN.left - 10} y={y + 4} textAnchor="end">{formatAxisMinor(tick, model.currency)}</text>
                           </g>
                         );
@@ -525,7 +538,7 @@ export function NetWorthHistoryChart({ model, currentNetWorthMinor, currentLiabi
                        if (!position) return null;
                        return <ChartPointGroup key={point.asOf} point={point} index={index} pointCount={chartPoints.length} position={position} currency={model.currency} detailId={detailId} pointIdPrefix={pointIdPrefix} plotTop={chartGeometry.plotTop} plotBottom={chartGeometry.plotBottom} isActive={index === activeVisibleIndex} isFocusable={index === (activeVisibleIndex ?? 0)} onActivate={setActivePointIndex} />;
                      })}
-                    {activePoint && activePosition ? <NetWorthHistoryTooltip point={activePoint} position={activePosition} currency={model.currency} plotTop={chartGeometry.plotTop} plotRight={CHART_WIDTH - CHART_MARGIN.right} /> : null}
+                    {activePoint && activePosition ? <NetWorthHistoryTooltip point={activePoint} position={activePosition} currency={model.currency} plotTop={chartGeometry.plotTop} plotRight={chartWidth - CHART_MARGIN.right} /> : null}
                     <g className="net-worth-history-date-axis" aria-hidden="true">
                       {chartGeometry.dateTickIndices.map((index) => {
                         const point = chartPoints[index];

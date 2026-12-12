@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, useActionState } from "react";
+import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
 import {
   archiveAnnualBudgetAction,
@@ -421,7 +422,7 @@ export function AnnualExpenseManager({ taxYear, todayIso, availableYears, budget
       })}
     </div>
 
-    {manageItem && manageBudget ? <div className="annual-modal-layer" role="presentation" onClick={closeManage}>
+    {manageItem && manageBudget && typeof document !== "undefined" ? createPortal(<div className="annual-modal-layer" role="presentation" onClick={closeManage}>
       <div className="annual-modal" role="dialog" aria-modal="true" aria-labelledby="annual-manage-title" onClick={(event) => event.stopPropagation()}>
         <header className="annual-modal-head">
           <div className="annual-modal-heading">
@@ -580,6 +581,6 @@ export function AnnualExpenseManager({ taxYear, todayIso, availableYears, budget
           </div> : null}
         </div>
       </div>
-    </div> : null}
+    </div>, document.body) : null}
   </section>;
 }

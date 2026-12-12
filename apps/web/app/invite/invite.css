@@ -21,7 +21,7 @@
   border-radius: 9px;
   background: var(--surface);
   color: var(--ink);
-  font-size: 14px;
+  font-size: 16px;
 }
 
 .invite-auth-page .login-form label > input:focus-visible {
@@ -29,8 +29,17 @@
   outline-offset: 2px;
 }
 
-@media (max-width: 720px) {
-  .invite-auth-page .login-form label > input {
-    font-size: 16px;
-  }
+.invite-auth-page .login-form,
+.invite-auth-page .login-form label,
+.invite-auth-page .account-message { min-width: 0; overflow-wrap: anywhere; }
+
+.invite-auth-page .invitation-actions,
+.invite-auth-page .top-actions { flex-wrap: wrap; row-gap: 8px; }
+
+.invite-auth-page .invitation-actions button { flex: 1 1 8rem; min-height: 44px; }
+
+@media (max-height: 520px) {
+  .auth-page.invite-auth-page { padding-block: 10px; }
+  .invite-auth-page .auth-card { padding-block: 16px; }
+  .invite-auth-page .login-form { margin-top: 12px; gap: 12px; }
 }

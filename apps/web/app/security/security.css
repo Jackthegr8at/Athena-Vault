@@ -3,7 +3,7 @@
 .public-security-header { display: flex; align-items: center; justify-content: space-between; gap: 18px; }
 .public-security-brand { display: inline-flex; align-items: center; padding: 8px 10px; border-radius: 10px; background: var(--navy); }
 .public-security-brand img { display: block; width: 180px; height: auto; }
-.public-security-return { display: inline-flex; align-items: center; min-height: 38px; padding: 8px 13px; border: 1px solid var(--navy); border-radius: 9px; background: var(--navy); color: var(--gold-light); font-size: 10px; font-weight: 800; text-decoration: none; }
+.public-security-return { display: inline-flex; align-items: center; min-height: 44px; padding: 8px 13px; border: 1px solid var(--navy); border-radius: 9px; background: var(--navy); color: var(--gold-light); font-size: 10px; font-weight: 800; text-decoration: none; }
 .public-security-return:hover { background: var(--navy-soft); border-color: var(--navy-soft); }
 .public-security-hero { position: relative; isolation: isolate; overflow: hidden; margin-top: 34px; padding: 42px 44px; border: 1px solid var(--navy); border-radius: 20px; background: linear-gradient(135deg, var(--navy) 0%, #0F2431 100%); color: var(--navy-on-dark); }
 .public-security-hero .eyebrow { margin-top: 26px; color: var(--gold-light); }
@@ -28,18 +28,20 @@
 .public-security-status.is-pending { color: var(--muted); background: var(--neutral-surface); }
 .public-security-footer { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: 22px; color: var(--muted); font-size: 10px; }
 .public-security-footer > span, .public-security-footer a { display: inline-flex; align-items: center; gap: 7px; }
-.public-security-footer a { color: var(--gold-ink); font-weight: 800; text-decoration: underline; text-underline-offset: 3px; }
+.public-security-footer a { min-height: 44px; font-size: 13px; color: var(--gold-ink); font-weight: 800; text-decoration: underline; text-underline-offset: 3px; }
 @media (max-width: 800px) {
   .public-security-protection-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .public-security-status-list { grid-template-columns: 1fr; }
 }
 @media (max-width: 560px) {
   .public-security-page { padding: 18px 14px 34px; }
-  .public-security-header { align-items: flex-start; }
-  .public-security-brand img { width: 150px; }
-  .public-security-return { min-height: 34px; padding: 7px 10px; }
-  .public-security-hero { margin-top: 24px; padding: 28px 22px; }
-  .public-security-hero h1 { font-size: 39px; }
+  .public-security-header { align-items: center; gap: 10px; flex-wrap: wrap; }
+  .public-security-brand img { width: 130px; }
+  .public-security-return { padding: 7px 10px; font-size: 12px; }
+  .public-security-hero { margin-top: 14px; padding: 20px; }
+  .public-security-hero-icon { width: 44px; height: 44px; }
+  .public-security-hero .eyebrow { margin-top: 14px; }
+  .public-security-hero h1 { font-size: clamp(31px, 9vw, 39px); }
   .public-security-card { padding: 20px; }
   .public-security-protection-grid { grid-template-columns: 1fr; }
   .public-security-footer { align-items: flex-start; flex-direction: column; }

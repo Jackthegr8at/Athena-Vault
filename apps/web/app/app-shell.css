@@ -73,5 +73,26 @@
 
 @media (max-width: 720px) {
 
+  .topbar-subtitle-row:has(> .topbar-header-action) { display: grid; gap: 10px; }
+  .topbar-subtitle-row > .topbar-header-action { position: static; justify-self: start; }
   .mobile-nav { bottom: max(10px, env(safe-area-inset-bottom)); }
+}
+
+@media (max-width: 360px) {
+  .mobile-nav {
+    display: grid;
+    width: calc(100% - 16px);
+    grid-template-columns: repeat(2, minmax(54px, 1.3fr)) repeat(3, minmax(40px, 1fr)) 44px;
+    gap: 2px;
+    padding-inline: 6px;
+  }
+  .mobile-nav > a { min-width: 0; padding-inline: 2px; }
+  .mobile-nav-link-label { white-space: nowrap; font-size: 10px; letter-spacing: -.02em; }
+}
+
+/* A fixed navigation bar must not intercept touches inside a modal. */
+@media (max-width: 720px) {
+  body:has(.cash-flow-record-backdrop, .annual-modal-layer, .recurring-create-modal-backdrop) .mobile-nav {
+    display: none;
+  }
 }

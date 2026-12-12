@@ -71,7 +71,7 @@
 .accounts-mobile-only { display: none; }
 .accounts-mobile-disclosure-trigger, .accounts-mobile-advanced-trigger { display: none; }
 
-@media (max-width: 720px) {
+@media (max-width: 1024px) {
   .accounts-view { display: grid; gap: 12px; width: 100%; min-width: 0; padding-bottom: 28px; }
   .accounts-view * { min-width: 0; }
   .accounts-overview, .accounts-overview-primary, .accounts-overview-side { display: contents; }
@@ -94,6 +94,7 @@
   .accounts-mobile-date-link { display: grid; align-content: center; gap: 3px; min-height: 52px; padding: 8px; border: 1px solid rgba(197, 204, 207, .28); border-radius: 10px; color: var(--silver-on-dark); text-decoration: none; }
   .accounts-mobile-date-link small { color: var(--muted-on-dark); font-size: 12px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
   .accounts-mobile-date-link strong { color: var(--surface); font-size: 12px; font-family: var(--font-numeric); font-variant-numeric: tabular-nums; }
+  .accounts-mobile-date-short { display: none; }
   .accounts-mobile-date-link.is-current { border-color: rgba(215, 183, 106, .72); background: rgba(215, 183, 106, .14); }
   .accounts-mobile-date-link.is-disabled { opacity: .52; }
   .accounts-mobile-money-map, .accounts-mobile-account-list { min-width: 0; padding: 16px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); box-shadow: var(--shadow); }
@@ -102,7 +103,7 @@
   .accounts-mobile-section-heading .eyebrow { margin: 0; color: var(--gold-ink); }
   .accounts-mobile-section-heading h2 { margin: 0; color: var(--ink); font-family: var(--font-display); font-size: 24px; font-weight: 500; letter-spacing: -.04em; line-height: 1.05; }
   .accounts-mobile-section-heading > span { color: var(--muted); font-size: 12px; white-space: nowrap; }
-  .accounts-mobile-inline-link { color: var(--gold-ink); font-size: 12px; font-weight: 750; text-decoration: underline; text-underline-offset: 3px; }
+  .accounts-mobile-inline-link { display: inline-flex; align-items: center; min-height: 32px; color: var(--gold-ink); font-size: 12px; font-weight: 750; text-decoration: underline; text-underline-offset: 3px; }
   .accounts-mobile-money-map-list { display: grid; }
   .accounts-mobile-map-row { display: grid; grid-template-columns: 32px minmax(0, 1fr) auto; align-items: center; gap: 10px; min-height: 64px; padding: 9px 0; border-bottom: 1px solid var(--line); }
   .accounts-mobile-map-row:last-child { border-bottom: 0; }
@@ -186,7 +187,15 @@
   .accounts-mobile-advanced-body .account-timeline-card { margin: 0; min-width: 840px; box-shadow: none; }
   .accounts-mobile-advanced-body .account-timeline-card > .card-head { min-width: 840px; }
 }
-@media (max-width: 1100px) and (min-width: 721px) {
+/* Keep payday navigation and the expandable editors on portrait tablets.
+   The desktop account actions remain available above the balance. */
+@media (min-width: 721px) and (max-width: 1024px) {
+  .accounts-overview-actions { display: flex; }
+  .accounts-mobile-balance-card { padding: 24px; }
+  .accounts-mobile-total { font-size: 44px; }
+  .accounts-mobile-account-list .accounts-mobile-account-name { overflow-wrap: anywhere; }
+}
+@media (max-width: 1100px) and (min-width: 1025px) {
   .accounts-overview { grid-template-columns: 1fr; }
   .accounts-overview-side { grid-template-columns: minmax(0, 1fr) auto; align-items: start; }
   .accounts-overview-actions { grid-column: 2; grid-row: 1; }
@@ -302,7 +311,7 @@
 .account-row-archived .account-row-icon { border-color: var(--line); background: var(--neutral-surface); color: var(--muted); }
 .account-row-archived th, .account-row-archived td { background: var(--archived-surface); }
 .account-kind-badge, .account-status-badge { display: inline-flex; align-items: center; border-radius: 999px; padding: 5px 8px; font-size: 12px; font-weight: 800; line-height: 1.15; white-space: nowrap; }
-.account-kind-badge { min-width: 76px; width: max-content; max-width: none; box-sizing: border-box; justify-content: center; color: var(--navy); background: var(--navy-tint); }
+.account-kind-badge { min-width: min(76px, 100%); width: max-content; max-width: 100%; white-space: normal; overflow-wrap: anywhere; box-sizing: border-box; justify-content: center; color: var(--navy); background: var(--navy-tint); }
 .account-status-badge.is-archived { color: var(--gold-ink); background: var(--gold-surface); border: 1px solid #E7D9B9; margin-top: 8px; }
 .account-empty { margin-top: 18px; padding: 16px; border: 1px dashed var(--line-strong); border-radius: 14px; color: var(--muted); font-size: 12px; line-height: 1.5; }
 .timeline-card-head { align-items: center; }
@@ -716,7 +725,7 @@
  * flattens the extra card and reserves horizontal scrolling for the editable
  * spreadsheet only.
  */
-@media (max-width: 720px) {
+@media (max-width: 1024px) {
   .accounts-mobile-advanced {
     margin: 0 -12px -12px;
     border: 0;
@@ -1250,4 +1259,19 @@
     padding: 0;
     border: 0;
   }
+}
+
+
+@media (max-width: 360px) {
+  .accounts-mobile-date-link .accounts-mobile-date-full { display: none; }
+  .accounts-mobile-date-link .accounts-mobile-date-short { display: inline; white-space: nowrap; }
+}
+
+@container (max-width: 387px) {
+  .account-timeline-table.is-fluid { min-width: max(268px, calc(var(--timeline-table-min-width) - 72px)); }
+  .account-timeline-table.is-fluid .timeline-date-column,
+  .account-timeline-table.is-fluid .timeline-balance-cell,
+  .account-timeline-table.is-fluid .timeline-total-row td { box-sizing: border-box; }
+  .timeline-account-column { box-sizing: border-box; width: 136px; min-width: 136px; max-width: 136px; overflow-wrap: anywhere; }
+  .timeline-account-name, .timeline-account-meta, .timeline-group-row th small { overflow-wrap: anywhere; white-space: normal; }
 }

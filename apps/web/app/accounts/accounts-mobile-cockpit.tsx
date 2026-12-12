@@ -4,7 +4,7 @@ import { AccountManager } from "./account-manager";
 import { AccountsMobileDisclosure } from "./accounts-mobile-disclosure";
 import { BalanceTimeline } from "./balance-timeline";
 import { RecurringContributions } from "./recurring-contributions";
-import { formatTimelineDate, maskedAccountLastFour, type AccountsPresentation, type TimelineAccountPresentation, type TimelineGroupKey } from "./presentation";
+import { formatTimelineDate, formatTimelineShortDate, maskedAccountLastFour, type AccountsPresentation, type TimelineAccountPresentation, type TimelineGroupKey } from "./presentation";
 import { formatMoneyMinor } from "../../lib/format-money";
 
 function dollars(minor: number | null): string {
@@ -35,7 +35,7 @@ function selectedCell(account: TimelineAccountPresentation, presentation: Accoun
 
 function MobileDateLink({ href, label, date, current }: { readonly href: string | null; readonly label: string; readonly date: string | null; readonly current?: boolean }) {
   if (!href || !date) return <span className="accounts-mobile-date-link is-disabled" aria-disabled="true"><small>{label}</small><strong>—</strong></span>;
-  return <a className={`accounts-mobile-date-link${current ? " is-current" : ""}`} href={href} aria-current={current ? "date" : undefined}><small>{label}</small><strong>{formatTimelineDate(date)}</strong></a>;
+  return <a className={`accounts-mobile-date-link${current ? " is-current" : ""}`} href={href} aria-current={current ? "date" : undefined} aria-label={label + ", " + formatTimelineDate(date)}><small>{label}</small><strong aria-hidden="true"><span className="accounts-mobile-date-full">{formatTimelineDate(date)}</span><span className="accounts-mobile-date-short">{formatTimelineShortDate(date)}</span></strong></a>;
 }
 
 function MobileAccountRow({ account, presentation }: { readonly account: TimelineAccountPresentation; readonly presentation: AccountsPresentation }) {
@@ -121,11 +121,11 @@ export function AccountsMobileCockpit({ presentation, showArchived, kindOptions,
       </div>
       <strong className="accounts-mobile-total">{dollars(presentation.selectedTotalMinor)}</strong>
       <p className="accounts-mobile-balance-caption">All active accounts · {presentation.selectedDate ? formatTimelineDate(presentation.selectedDate) : "No payday selected"}</p>
-      <div className="accounts-mobile-date-nav" aria-label="Payday navigation">
+      <nav className="accounts-mobile-date-nav" aria-label="Payday navigation">
         <MobileDateLink href={previousHref} label="Previous" date={presentation.navigation.previous} />
         <MobileDateLink href={todayHref} label="Today" date={presentation.navigation.today} current={presentation.selectedDate === presentation.navigation.today} />
         <MobileDateLink href={nextHref} label="Next" date={presentation.navigation.next} />
-      </div>
+      </nav>
     </article>
 
     <section className="accounts-mobile-money-map accounts-mobile-only" aria-labelledby="accounts-mobile-money-map-title">

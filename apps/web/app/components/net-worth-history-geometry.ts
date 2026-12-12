@@ -44,7 +44,7 @@ export interface SparklinePaths {
 }
 
 
-export function buildDateTickIndices(points: readonly NetWorthHistoryPoint[]): readonly number[] {
+export function buildDateTickIndices(points: readonly NetWorthHistoryPoint[], maxTicks = 12): readonly number[] {
   if (points.length === 0) return [];
 
   const monthlyIndices: number[] = [];
@@ -66,9 +66,9 @@ export function buildDateTickIndices(points: readonly NetWorthHistoryPoint[]): r
       monthlyIndices.push(lastIndex);
     }
   }
-  if (monthlyIndices.length <= 12) return monthlyIndices;
+  if (monthlyIndices.length <= maxTicks) return monthlyIndices;
 
-  return Array.from({ length: 12 }, (_, index) => monthlyIndices[Math.round((index * (monthlyIndices.length - 1)) / 11)]!)
+  return Array.from({ length: maxTicks }, (_, index) => monthlyIndices[Math.round((index * (monthlyIndices.length - 1)) / (maxTicks - 1))]!)
     .filter((pointIndex, position, indices) => indices.indexOf(pointIndex) === position);
 }
 
@@ -108,9 +108,9 @@ export function chartXForDate(
   return plotLeft + ratio * (plotRight - plotLeft);
 }
 
-export function buildChartGeometry(points: readonly NetWorthHistoryPoint[]): ChartGeometry {
+export function buildChartGeometry(points: readonly NetWorthHistoryPoint[], width = CHART_WIDTH, maxDateTicks = 12): ChartGeometry {
   const plotLeft = CHART_MARGIN.left;
-  const plotRight = CHART_WIDTH - CHART_MARGIN.right;
+  const plotRight = width - CHART_MARGIN.right;
   const plotTop = CHART_MARGIN.top;
   const plotBottom = CHART_HEIGHT - CHART_MARGIN.bottom;
   const plotWidth = plotRight - plotLeft;
@@ -145,7 +145,7 @@ export function buildChartGeometry(points: readonly NetWorthHistoryPoint[]): Cha
   return {
     positions,
     axisTicks: Array.from({ length: 5 }, (_, index) => upperBound - (displayRange * index) / 4),
-    dateTickIndices: buildDateTickIndices(points),
+    dateTickIndices: buildDateTickIndices(points, maxDateTicks),
     plotTop,
     plotBottom,
     lowerBound,

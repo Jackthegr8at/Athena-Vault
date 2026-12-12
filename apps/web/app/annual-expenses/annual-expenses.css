@@ -92,10 +92,10 @@
 .annual-budget-manage-empty { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.45; }
 .annual-budget-create { display: grid; gap: 10px; padding: 13px; border: 1px solid #D5BC83; border-radius: 13px; background: var(--gold-surface); }
 .annual-budget-create .card-subtitle { margin: 4px 0 0; }
-.annual-template-panel { margin-top: 18px; }
+.annual-template-panel { container-name: annual-template; container-type: inline-size; margin-top: 18px; }
 .annual-template-panel-head { align-items: flex-start; }
 .annual-add-item-button { flex: 0 0 auto; min-height: 38px; border-color: var(--navy); border-radius: 9px; padding: 8px 8px 8px 12px; background: var(--navy); white-space: nowrap; }
-.annual-form-grid { display: grid; grid-template-columns: minmax(150px, 1.2fr) minmax(140px, .8fr) minmax(170px, 1fr) minmax(110px, .55fr) minmax(110px, .55fr); gap: 12px; align-items: start; margin-top: 18px; }
+.annual-form-grid { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, .8fr) minmax(0, 1fr) minmax(82px, .55fr) minmax(82px, .55fr); gap: 12px; align-items: start; margin-top: 18px; }
 .annual-field { display: grid; gap: 6px; min-width: 0; }
 .annual-field label, .annual-inline-form label { color: var(--ink); font-size: 12px; font-weight: 700; }
 .annual-field label span { color: var(--muted); font-size: 12px; font-weight: 500; }
@@ -166,8 +166,8 @@
 .annual-item-actions { display: inline-flex; align-items: center; justify-content: flex-end; gap: 6px; flex-wrap: wrap; }
 .annual-item-actions form { display: inline-flex; }
 .annual-manage-trigger, .annual-quick-paid-trigger { min-height: 34px; padding: 6px 12px; font-size: 12px; }
-.annual-modal-layer { position: fixed; inset: 0; z-index: 30; display: grid; place-items: center; padding: 24px; background: rgba(17, 28, 38, .38); }
-.annual-modal { width: min(900px, 100%); max-height: calc(100vh - 48px); display: grid; grid-template-rows: auto auto auto minmax(0, 1fr); overflow: hidden; border: 1px solid var(--line); border-radius: 20px; background: var(--surface); box-shadow: 0 28px 80px rgba(17, 28, 38, .30); }
+.annual-modal-layer { position: fixed; inset: 0; z-index: 80; display: grid; place-items: center; padding: 24px; background: rgba(17, 28, 38, .38); }
+.annual-modal { width: min(900px, 100%); max-height: calc(100vh - 48px); max-height: calc(100dvh - 48px); box-sizing: border-box; display: grid; grid-template-rows: auto auto auto minmax(0, 1fr); overflow: hidden; border: 1px solid var(--line); border-radius: 20px; background: var(--surface); box-shadow: 0 28px 80px rgba(17, 28, 38, .30); }
 .annual-modal-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; padding: 20px 22px 14px; border-bottom: 1px solid var(--line); }
 .annual-modal-heading { display: grid; gap: 4px; min-width: 0; }
 .annual-modal-heading .card-title { font-size: 18px; }
@@ -328,6 +328,12 @@
   .annual-form-actions { grid-column: span 3; }
   .annual-budget-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .annual-budget-management-grid { grid-template-columns: 1fr; }
+}
+
+@container annual-template (max-width: 900px) {
+  .annual-form-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .annual-form-grid .investment-dropdown,
+  .annual-form-grid .investment-dropdown-trigger { width: 100%; min-width: 0; }
 }
 
 @media (max-width: 720px) {
