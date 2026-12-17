@@ -24,6 +24,12 @@ Shared Expenses stores owner-scoped projects, participants, expense amounts, and
 
 Accounts and dated balance snapshots distinguish Actual data from Projected data. Payday balances can be confirmed from midnight two Toronto calendar days before an owner's payday; early entries retain the payday date. Account anchors may be signed safe integers, including negative credit balances. Account kinds include liquid, credit, loan, registered/unregistered investment, and other asset categories. Display labels and last-four metadata are not calculation inputs. Hidden-account preference affects presentation only; it does not remove an account from projections.
 
+Account balances for each payday include contributions, payments and withdrawals after the previous balance date through the displayed date, inclusive. Each actual or manually entered projected balance resets this calculation. Cash Flow keeps its separate forward view of the money available until the next payday.
+
+When the calendar grows, Athena checks active recurring schedules from the previous final payday or today in Toronto, whichever is later. It includes the entire last Cash Flow interval through the day before the following payday. It preserves manual entries, actual transactions, exclusions and active overrides. Linked projections refresh once after all schedules are processed.
+
+For annual expenses without a due month, the forecast uses December 31 of the budget year for the unpaid remainder. The due date stays unset. Recorded payments replace their share of the planned withdrawal and affect balances on their own payment dates. Extending the calendar does not subtract earlier withdrawals again. Existing balances change only on recalculation, never on page reads.
+
 ## REEI / RDSP holdings model
 
 Holdings belong to an owner and account, with security type, quantity, price/FX inputs, and optional manual overrides. Missing lookup data must remain visibly missing rather than produce a false zero-valued holding. The model does not calculate tax, benefit eligibility, or withdrawal rules.

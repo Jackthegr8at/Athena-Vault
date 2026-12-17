@@ -221,18 +221,19 @@ export function projectAnnualBudget(input: AnnualBudgetProjectionInput): AnnualB
     rawEvents.push({ id: contribution.id, date: contribution.occurredOn, kind: "contribution", amountMinor: contribution.amountMinor });
   }
 
-  for (const occurrence of input.occurrences) {
-    const paidByForecastEnd = occurrence.payments
-      .filter((payment) => payment.paymentOn <= input.forecastEnd)
-      .reduce((total, payment) => addMinorUnits(total, payment.amountMinor, "Paid amount"), 0);
-    const remainingAtForecastEnd = Math.max(occurrence.plannedAmountMinor - paidByForecastEnd, 0);
+  for (const occurrence of derivedOccurrences) {
+    // Recorded payments replace the corresponding planned withdrawal even when
+    // their dates are beyond this horizon. Truncating the payment total here
+    // would move earlier withdrawals when the calendar is later extended.
+    // Payment events themselves remain limited to their own dates below.
+    const remainingUnpaidMinor = occurrence.remainingMinor;
     const withdrawalDate = occurrence.dueDate > input.anchor.asOf ? occurrence.dueDate : input.anchor.asOf;
-    if (withdrawalDate <= input.forecastEnd && remainingAtForecastEnd > 0) {
+    if (withdrawalDate <= input.forecastEnd && remainingUnpaidMinor > 0) {
       rawEvents.push({
         id: `${occurrence.id}:withdrawal`,
         date: withdrawalDate,
         kind: "withdrawal",
-        amountMinor: remainingAtForecastEnd,
+        amountMinor: remainingUnpaidMinor,
         occurrenceId: occurrence.id,
       });
     }
@@ -304,7 +305,12 @@ export function applyAnnualBudgetEventsToTimeline<T extends { readonly asOf: str
       }
       eventIndex += 1;
     }
-    if (snapshot.status !== "planned" || !snapshot.isGenerated || snapshot.asOf <= anchor.asOf) return snapshot;
+    if (snapshot.status === "actual" || !snapshot.isGenerated) {
+      // Anchor balances already reflect expenses through their own date.
+      adjustmentMinor = 0;
+      return snapshot;
+    }
+    if (snapshot.asOf <= anchor.asOf) return snapshot;
     const balanceMinor = subtractMinorUnits(snapshot.balanceMinor, adjustmentMinor, "Projected timeline balance");
     return { ...snapshot, balanceMinor } as T;
   });

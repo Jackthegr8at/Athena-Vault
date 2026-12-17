@@ -225,3 +225,28 @@ describe("custom account contribution calculations", () => {
     ]);
   });
 });
+
+describe("movements between balance dates", () => {
+  it("limits each generated column to movements after its predecessor through its own date", () => {
+    const periods = [
+      { startsOn: "2027-01-04", endsOn: "2027-01-17", asOf: "2027-01-04" },
+      { startsOn: "2027-01-18", endsOn: "2027-01-31", asOf: "2027-01-18" },
+    ];
+    const snapshots = [
+      { id: "anchor", asOf: "2027-01-01", status: "actual" as const, isGenerated: false, balanceMinor: 10000 },
+      ...periods.map(({ asOf }) => ({ id: asOf, asOf, status: "planned" as const, isGenerated: true, balanceMinor: 0 })),
+    ];
+    const options = { fromDate: "2027-01-02", balanceAdjustments: [
+      { occurredOn: "2027-01-01", amountMinor: -50 },
+      { occurredOn: "2027-01-03", amountMinor: -200 },
+      { occurredOn: "2027-01-04", amountMinor: -300 },
+      { occurredOn: "2027-01-05", amountMinor: -400 },
+      { occurredOn: "2027-01-19", amountMinor: -500 },
+    ] };
+    const rules = [rule({ startsOn: "2027-01-05", endsOn: "2027-01-05", amountMinor: 75 })];
+    const existing = calculateProjectedBalances(periods, snapshots, rules, [], options);
+    const generated = calculateProjectedTimeline(periods, snapshots.slice(0, 1), rules, [], options);
+    expect(existing.map((row) => row.balanceMinor)).toEqual([10000, 9500, 9175]);
+    expect(generated.map((row) => row.balanceMinor)).toEqual([10000, 9500, 9175]);
+  });
+});

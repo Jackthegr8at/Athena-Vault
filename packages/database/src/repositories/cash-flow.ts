@@ -942,6 +942,8 @@ export async function syncGeneratedRecurringOccurrences(
     readonly ignoreSeriesState?: boolean;
     readonly removeFutureGenerated?: boolean;
     readonly preserveExistingRows?: boolean;
+    /** The enclosing transaction refreshes linked accounts after the entire batch. */
+    readonly deferProjectionRefresh?: boolean;
     readonly repairableGeneratedActualRange?: CurrentOpenCashFlowPaydayWindow;
   } = {},
 ): Promise<RecurringCashFlowGenerationResult> {
@@ -1275,7 +1277,7 @@ export async function syncGeneratedRecurringOccurrences(
     await db.update(recurringTransactions).set({ nextOccurrenceOn: next, updatedAt: new Date() })
       .where(and(eq(recurringTransactions.ownerId, ownerId), eq(recurringTransactions.id, version.id), eq(recurringTransactions.seriesId, seriesId)));
   }
-  await refreshCashFlowLinkedAccountProjections(db, ownerId);
+  if (!options.deferProjectionRefresh) await refreshCashFlowLinkedAccountProjections(db, ownerId);
   return {
     seriesId,
     throughDate,

@@ -37,7 +37,7 @@ import {
 
 import type { AccountProjectionPreloadedData, CashFlowEndingBalancesPeriod, TimelineExtensionResult, TimelineDatabase } from "./shared";
 
-import { isUniqueViolation, requireOwnerText, accountBalanceNoteView, accountContributionRuleSchedule, loadCashFlowProjectionPeriods, loadContributionRules, upsertAccountBalanceNote, cashFlowEndingBalancesByAccountAndPayDate, recalculateAccountProjection, assertAccountTimelineSnapshotEditable, assertAccountTimelineStatusAllowed, OWNER_WRITE_CHUNK_SIZE } from "./shared";
+import { isUniqueViolation, requireOwnerText, accountBalanceNoteView, accountContributionRuleSchedule, forwardPaydayBounds, loadCashFlowProjectionPeriods, loadContributionRules, upsertAccountBalanceNote, cashFlowEndingBalancesByAccountAndPayDate, recalculateAccountProjection, assertAccountTimelineSnapshotEditable, assertAccountTimelineStatusAllowed, OWNER_WRITE_CHUNK_SIZE } from "./shared";
 
 import { syncGeneratedRecurringOccurrences } from "./cash-flow";
 
@@ -1194,15 +1194,22 @@ export function createAccountTimelineRepository(db: Database) {
 
         const activeSeries = await tx.select({ id: recurringCashFlowSeries.id }).from(recurringCashFlowSeries)
           .where(and(eq(recurringCashFlowSeries.ownerId, ownerId), eq(recurringCashFlowSeries.state, "active")));
-        const generationStart = [periods[0]!.startsOn, toTorontoDateIso()].sort().at(-1)!;
-        const generationEnd = periods.at(-1)!.endsOn;
+        // Stored periods end on payday, but Cash Flow starts on payday. Reconcile
+        // the old boundary too, and finish the last visible spending interval.
+        const today = toTorontoDateIso();
+        const bounds = forwardPaydayBounds([latest, ...periods]);
+        const generationStart = latest.payDate > today ? latest.payDate : today;
+        const generationEnd = bounds.at(-1)!.endsOn;
         if (generationStart <= generationEnd) {
           for (const series of activeSeries) {
-            await syncGeneratedRecurringOccurrences(tx, ownerId, series.id, generationStart, generationEnd, { preserveExistingRows: true });
+            await syncGeneratedRecurringOccurrences(tx, ownerId, series.id, generationStart, generationEnd, {
+              preserveExistingRows: true,
+              deferProjectionRefresh: true,
+            });
           }
         }
 
-        const ownerAccounts = await tx.select({ id: accounts.id, currency: accounts.currency })
+        const ownerAccounts = await tx.select({ id: accounts.id, currency: accounts.currency, useCashFlowPlannedTimeline: accounts.useCashFlowPlannedTimeline })
           .from(accounts)
           .where(and(eq(accounts.ownerId, ownerId), eq(accounts.isActive, true)));
         const accountSnapshots = ownerAccounts.length === 0 ? [] : await tx.select({
@@ -1241,8 +1248,15 @@ export function createAccountTimelineRepository(db: Database) {
             .returning({ id: balanceSnapshots.id });
           snapshotsCreated += created.length;
         }
+        // Compute linked balances once, after every series and snapshot is in place.
+        const endings = accountsWithAnchor.some((account) => account.useCashFlowPlannedTimeline)
+          ? await cashFlowEndingBalancesByAccountAndPayDate(tx, ownerId)
+          : undefined;
         for (const account of accountsWithAnchor) {
-          await recalculateAccountProjection(tx, ownerId, account.id, { fromDate: periods[0]!.payDate, futureAfter: null });
+          const fromDate = account.useCashFlowPlannedTimeline && latest.payDate > today
+            ? latest.payDate
+            : periods[0]!.payDate;
+          await recalculateAccountProjection(tx, ownerId, account.id, { fromDate, futureAfter: null }, endings);
         }
         await tx.insert(auditEvents).values({
           ownerId,

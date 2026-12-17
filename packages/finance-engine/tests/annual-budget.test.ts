@@ -101,6 +101,28 @@ describe("annual budget projection", () => {
     expect(result.yearEndBalanceMinor).toBe(38000);
   });
 
+  it.each([5000, 20000, 25000])("keeps earlier events unchanged when extending past a recorded payment of %i minor units", (amountMinor) => {
+    const input = {
+      budgetId: "synthetic-horizon",
+      forecastStart: "2026-12-02",
+      anchor: { asOf: "2026-12-02", balanceMinor: 100000 },
+      contributions: [],
+      occurrences: [{
+        id: "synthetic-expense", name: "Synthetic expense", plannedAmountMinor: 20000,
+        dueDate: "2026-12-05",
+        payments: [{ id: "synthetic-payment", paymentOn: "2027-01-25", amountMinor }],
+      }],
+    };
+    const short = projectAnnualBudget({ ...input, forecastEnd: "2027-01-06" });
+    const extended = projectAnnualBudget({ ...input, forecastEnd: "2027-02-03" });
+    expect(short.events).toEqual(extended.events.filter((event) => event.date <= "2027-01-06"));
+    expect(short.yearEndBalanceMinor).toBe(100000 - Math.max(20000 - amountMinor, 0));
+    expect(extended.yearEndBalanceMinor).toBe(100000 - Math.max(20000, amountMinor));
+    expect(extended.events.filter((event) => event.kind === "payment")).toEqual([
+      expect.objectContaining({ date: "2027-01-25", amountMinor }),
+    ]);
+  });
+
   it("does not replay payments or withdrawals on or before the latest actual anchor", () => {
     const result = projectAnnualBudget({
       budgetId: "fund",
@@ -178,6 +200,37 @@ describe("annual budget projection", () => {
       { asOf: "2026-09-02", balanceMinor: 10500 },
     ]);
   });
+
+  it("resets expense adjustments at a subsequent actual anchor, including same-day events", () => {
+    const snapshots = [
+      { asOf: "2026-12-02", balanceMinor: 1000, status: "actual" as const, isGenerated: false },
+      { asOf: "2026-12-09", balanceMinor: 1000, status: "planned" as const, isGenerated: true },
+      { asOf: "2026-12-16", balanceMinor: 700, status: "actual" as const, isGenerated: false },
+      { asOf: "2026-12-23", balanceMinor: 700, status: "planned" as const, isGenerated: true },
+    ];
+    const result = applyAnnualBudgetEventsToTimeline(snapshots, snapshots[0]!, [
+      { date: "2026-12-05", kind: "payment", amountMinor: 200 },
+      { date: "2026-12-16", kind: "payment", amountMinor: 100 },
+      { date: "2026-12-20", kind: "withdrawal", amountMinor: 50 },
+    ]);
+    expect(result.map((snapshot) => snapshot.balanceMinor)).toEqual([1000, 800, 700, 650]);
+  });
+
+  it("resets expense adjustments at a manual planned anchor, including same-day events", () => {
+    const snapshots = [
+      { asOf: "2026-12-02", balanceMinor: 1000, status: "actual" as const, isGenerated: false },
+      { asOf: "2026-12-09", balanceMinor: 1000, status: "planned" as const, isGenerated: true },
+      { asOf: "2026-12-16", balanceMinor: 700, status: "planned" as const, isGenerated: false },
+      { asOf: "2026-12-23", balanceMinor: 700, status: "planned" as const, isGenerated: true },
+    ];
+    const result = applyAnnualBudgetEventsToTimeline(snapshots, snapshots[0]!, [
+      { date: "2026-12-05", kind: "payment", amountMinor: 200 },
+      { date: "2026-12-16", kind: "withdrawal", amountMinor: 100 },
+      { date: "2026-12-20", kind: "payment", amountMinor: 50 },
+    ]);
+    expect(result.map((snapshot) => snapshot.balanceMinor)).toEqual([1000, 800, 700, 650]);
+  });
+
   it("rejects invalid snapshot dates before adjusting the timeline", () => {
     const snapshots = [
       { asOf: "2026-08-01", balanceMinor: 10000, status: "actual" as const, isGenerated: false },

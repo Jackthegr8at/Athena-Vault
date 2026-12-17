@@ -48,7 +48,7 @@ export interface ProjectionCalculationOptions {
   readonly fromDate?: string | null;
   /** When provided, cells on or before this date stay protected as historical. */
   readonly futureAfter?: string | null;
-  /** Account-specific cash movements, such as transfers, applied to generated periods. */
+  /** Dated account movements, applied after the preceding balance date through the column date. */
   readonly balanceAdjustments?: readonly ProjectionBalanceAdjustment[];
   /**
    * Absolute ending balances by payday (`asOf`) from Cash Flow projection.
@@ -217,18 +217,22 @@ export function calculateProjectedBalances(
 ): readonly ProjectionSnapshot[] {
   const sorted = [...snapshots].sort((left, right) => left.asOf.localeCompare(right.asOf) || left.id.localeCompare(right.id));
   let previousFinal: number | null = null;
+  let previousAsOf: string | null = null;
   return sorted.map((snapshot) => {
     if (!shouldRecalculate(snapshot, options) || previousFinal === null) {
       previousFinal = snapshot.balanceMinor;
+      previousAsOf = snapshot.asOf;
       return snapshot;
     }
     const period = periods.find((candidate) => candidate.asOf === snapshot.asOf)
       ?? periods.find((candidate) => candidate.startsOn <= snapshot.asOf && candidate.endsOn >= snapshot.asOf);
-    const contribution = period ? contributionForPeriod(period, rules, exceptions) : 0;
-    const adjustment = adjustmentForPeriod(period, options);
+    const window = balanceMovementWindow(period, previousAsOf, snapshot.asOf);
+    const contribution = window ? contributionForPeriod(window, rules, exceptions) : 0;
+    const adjustment = adjustmentForPeriod(window, options);
     const balanceMinor = previousFinal + contribution + adjustment;
     if (!Number.isSafeInteger(balanceMinor)) throw new RangeError("Projected balance is too large.");
     previousFinal = balanceMinor;
+    previousAsOf = snapshot.asOf;
     return { ...snapshot, balanceMinor, isGenerated: true };
   });
 }
@@ -245,6 +249,16 @@ function shouldCreateProjection(asOf: string, options: ProjectionCalculationOpti
 function periodForDate(periods: readonly ContributionPeriod[], asOf: string): ContributionPeriod | undefined {
   return periods.find((candidate) => periodAsOf(candidate) === asOf)
     ?? periods.find((candidate) => candidate.startsOn <= asOf && candidate.endsOn >= asOf);
+}
+
+/** Column dates are balance dates, not promises to include the rest of their periods. */
+function balanceMovementWindow(
+  period: ContributionPeriod | undefined,
+  previousAsOf: string | null,
+  asOf: string,
+): ContributionPeriod | undefined {
+  const startsOn = previousAsOf ? addIsoDays(previousAsOf, 1) : period?.startsOn;
+  return startsOn && startsOn <= asOf ? { startsOn, endsOn: asOf, asOf } : undefined;
 }
 
 function adjustmentForPeriod(period: ContributionPeriod | undefined, options: ProjectionCalculationOptions): number {
@@ -274,18 +288,20 @@ export function calculateProjectedTimeline(
   ])].sort();
   const result: ProjectionTimelineSnapshot[] = [];
   let previousFinal: number | null = null;
+  let previousAsOf: string | null = null;
 
   for (const asOf of dates) {
     const snapshot = snapshotsByDate.get(asOf);
     const cashFlowEnding = options.endingBalanceOverridesByAsOf?.get(asOf);
     if (snapshot) {
       const period = periodForDate(sortedPeriods, asOf);
+      const window = balanceMovementWindow(period, previousAsOf, asOf);
       const recalculable = shouldRecalculate(snapshot, options);
       const balanceMinor: number = !recalculable
         ? snapshot.balanceMinor
         : cashFlowEnding !== undefined
           ? cashFlowEnding
-          : (previousFinal ?? 0) + (period ? contributionForPeriod(period, rules, exceptions) : 0) + adjustmentForPeriod(period, options);
+          : (previousFinal ?? 0) + (window ? contributionForPeriod(window, rules, exceptions) : 0) + adjustmentForPeriod(window, options);
       if (!Number.isSafeInteger(balanceMinor)) throw new RangeError("Projected balance is too large.");
       const next: ProjectionTimelineSnapshot = {
         ...snapshot,
@@ -293,6 +309,7 @@ export function calculateProjectedTimeline(
         isGenerated: recalculable ? true : snapshot.isGenerated,
       };
       previousFinal = next.balanceMinor;
+      previousAsOf = asOf;
       result.push(next);
       continue;
     }
@@ -300,11 +317,13 @@ export function calculateProjectedTimeline(
     const period = sortedPeriods.find((candidate) => periodAsOf(candidate) === asOf);
     if (!period || !shouldCreateProjection(asOf, options)) continue;
     if (cashFlowEnding === undefined && previousFinal === null) continue;
+    const window = balanceMovementWindow(period, previousAsOf, asOf);
     const balanceMinor = cashFlowEnding !== undefined
       ? cashFlowEnding
-      : (previousFinal ?? 0) + contributionForPeriod(period, rules, exceptions) + adjustmentForPeriod(period, options);
+      : (previousFinal ?? 0) + (window ? contributionForPeriod(window, rules, exceptions) : 0) + adjustmentForPeriod(window, options);
     if (!Number.isSafeInteger(balanceMinor)) throw new RangeError("Projected balance is too large.");
     previousFinal = balanceMinor;
+    previousAsOf = asOf;
     result.push({ id: null, asOf, balanceMinor, status: "planned", isGenerated: true });
   }
 

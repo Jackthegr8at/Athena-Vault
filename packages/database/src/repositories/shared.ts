@@ -341,12 +341,13 @@ export async function annualBudgetEventsForAccount(
     payments.push(payment);
     paymentsByValue.set(payment.annualExpenseValueId, payments);
   }
-  const occurrences = valueRows.flatMap((value) => {
+  const occurrences = valueRows.map((value) => {
     const month = value.dueMonthOverride ?? value.dueMonth;
-    if (month === null) return [];
     const day = value.dueDayOverride ?? value.dueDay;
-    const dueDate = annualExpenseDueDate(value.taxYear, month, day);
-    return [{
+    // Use the Annual Expenses forecast date without assigning a real due date.
+    // Recorded payments still replace their share on their own payment dates.
+    const dueDate = month === null ? annualExpenseDueDate(value.taxYear, 12, 31) : annualExpenseDueDate(value.taxYear, month, day);
+    return {
       id: value.id,
       name: value.name,
       plannedAmountMinor: value.amountOverrideMinor ?? value.amountMinor,
@@ -356,7 +357,7 @@ export async function annualBudgetEventsForAccount(
         paymentOn: payment.paymentOn,
         amountMinor: payment.amountMinor,
       })),
-    }];
+    };
   });
   if (occurrences.length === 0) return [];
   return projectAnnualBudget({
@@ -732,11 +733,6 @@ export async function recalculateAccountProjection(
     ? (cashFlowEndingsByAccount ?? await cashFlowEndingBalancesByAccountAndPayDate(db, ownerId)).get(accountId)
     : undefined;
   const periods: ContributionPeriod[] = periodRows.map((period) => ({ startsOn: period.startsOn, endsOn: period.endsOn, asOf: period.asOf }));
-  const calculated = calculateProjectedTimeline(periods, snapshotRows, rules, exceptions, {
-    fromDate: request.fromDate,
-    futureAfter: request.futureAfter,
-    endingBalanceOverridesByAsOf,
-  });
   const forecastStart = request.futureAfter ?? request.fromDate;
   const forecastEnd = [...periods.map((period) => period.asOf ?? period.endsOn), ...snapshotRows.map((snapshot) => snapshot.asOf)].sort().at(-1);
   const actualAnchor = [...snapshotRows]
@@ -746,13 +742,30 @@ export async function recalculateAccountProjection(
   const annualEvents = actualAnchor && forecastEnd && forecastEnd >= forecastStart
     ? await annualBudgetEventsForAccount(db, ownerId, accountId, { asOf: actualAnchor.asOf, balanceMinor: actualAnchor.balanceMinor }, forecastStart, forecastEnd)
     : [];
-  const calculatedWithAnnualEvents = actualAnchor
+  // A protected generated predecessor already includes its earlier expenses.
+  // Chain dated withdrawals with contributions instead of subtracting a second
+  // cumulative expense total from that already-adjusted starting balance.
+  const calculated = calculateProjectedTimeline(periods, snapshotRows, rules, exceptions, {
+    fromDate: request.fromDate,
+    futureAfter: request.futureAfter,
+    endingBalanceOverridesByAsOf,
+    balanceAdjustments: !account[0].useCashFlowPlannedTimeline && actualAnchor
+      ? annualEvents.filter((event) => event.date > actualAnchor.asOf)
+        .map((event) => ({ occurredOn: event.date, amountMinor: -event.amountMinor }))
+      : undefined,
+  });
+  // Cash Flow overrides are absolute, not chained from generated predecessors;
+  // retain their existing annual-budget adjustment policy.
+  const calculatedWithAnnualEvents = account[0].useCashFlowPlannedTimeline && actualAnchor
     ? applyAnnualBudgetEventsToTimeline(calculated, { asOf: actualAnchor.asOf, balanceMinor: actualAnchor.balanceMinor }, annualEvents)
     : calculated;
   const previousById = new Map(snapshotRows.map((snapshot) => [snapshot.id, snapshot]));
   const snapshotInserts: (typeof balanceSnapshots.$inferInsert)[] = [];
   const snapshotUpdates: { readonly id: string; readonly balanceMinor: number; readonly isGenerated: boolean }[] = [];
   for (const next of calculatedWithAnnualEvents) {
+    // Post-processing must never widen the caller's permitted write range.
+    if (next.status !== "planned" || !next.isGenerated || next.asOf < request.fromDate
+      || (request.futureAfter != null && next.asOf <= request.futureAfter)) continue;
     if (next.id === null) {
       snapshotInserts.push({
         ownerId,
