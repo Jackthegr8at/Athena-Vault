@@ -357,7 +357,7 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 ========================================================================
 Document SHA-256: 0b3ed4872179a84ccb0eb679286cbb5a60dbcf838bac106d128f53f0db0a5b92
 Sources:
-  tough-cookie@5.1.2 / LICENSE
+  tough-cookie@6.1.1 / LICENSE
 
 Copyright (c) 2015, Salesforce.com, Inc.
 All rights reserved.
@@ -460,7 +460,7 @@ SOFTWARE.
 ========================================================================
 Document SHA-256: 0e57eeaccc07eadeb2c7f720ab2601ef37e02fbc6a86cd6667caf7bf5c614de6
 Sources:
-  entities@6.0.1 / LICENSE
+  entities@9.0.0 / LICENSE
 
 Copyright (c) Felix Böhm
 All rights reserved.
@@ -587,6 +587,34 @@ Copyright 2021 Alex Gorbatchev <alex.gorbatchev@gmail.com>
 Permission to use, copy, modify, and/or distribute this software for any purpose with or without fee is hereby granted, provided that the above copyright notice and this permission notice appear in all copies.
 
 THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+
+========================================================================
+Document SHA-256: 12b0f7c1c1573f7b1496e1caabc89304dbb56496bb341a9072bd892e0e7d2074
+Sources:
+  @asamuzakjp/nwsapi@2.3.9 / LICENSE
+
+Copyright (c) 2007-2019 Diego Perini (http://www.iport.it/)
+
+Permission is hereby granted, free of charge, to any person
+obtaining a copy of this software and associated documentation
+files (the "Software"), to deal in the Software without
+restriction, including without limitation the rights to use,
+copy, modify, merge, publish, distribute, sublicense, and/or
+sell copies of the Software, and to permit persons to whom the
+Software is furnished to do so, subject to the following
+conditions:
+
+The above copyright notice and this permission notice shall be
+included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES
+OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
+NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT
+HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR
+OTHER DEALINGS IN THE SOFTWARE.
 
 ========================================================================
 Document SHA-256: 12ba3673feba0a9746fa968bbe435e7e091bd7ee59d6eac43e7a8ade375355a7
@@ -837,6 +865,7 @@ SOFTWARE.
 Document SHA-256: 1a9975c75cfc205b54615d0f0daad869a240f5e348eb1a3d431fc7644dd5fd67
 Sources:
   @isaacs/nonrecursive-glob-match@1.1.0 / LICENSE.md
+  lru-cache@11.6.6 / LICENSE.md
   next@16.4.6 / dist/compiled/tar/LICENSE
 
 # Blue Oak Model License
@@ -1431,7 +1460,7 @@ Technology sponsors allow us to use their products and services for free as part
 ========================================================================
 Document SHA-256: 22152d68b13f0260c7e4f2f8d905a566db39c32f1c9933ac58fdbcd27c530e3d
 Sources:
-  rrweb-cssom@0.8.0 / LICENSE.txt
+  @acemir/cssom@0.9.33 / LICENSE.txt
 
 Copyright (c) Nikita Vasilyev
 
@@ -2067,6 +2096,31 @@ The above copyright notice and this permission notice shall be included in all c
 **THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.**
 
 ========================================================================
+Document SHA-256: 2a9c6ba313153eb389f0a9a7f347a240471c31f201629ce738421f87e1094fc9
+Sources:
+  css-tree@3.2.1 / LICENSE
+
+Copyright (C) 2016-2026 by Roman Dvornov
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+
+========================================================================
 Document SHA-256: 2af12ca8b612a22e6659ae68e0e59ee7ac792718c45524a989b512c49c5f5879
 Sources:
   enhanced-resolve@5.24.5 / LICENSE
@@ -2157,7 +2211,7 @@ CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ========================================================================
 Document SHA-256: 2c01a01133de3c6dddb991ed3793725513ace5b8a3f1581dd040c83a3da7337f
 Sources:
-  parse5@7.3.0 / LICENSE
+  parse5@8.1.1 / LICENSE
 
 Copyright (c) 2013-2019 Ivan Nikulin (ifaaan@gmail.com, https://github.com/inikulin)
 
@@ -2827,8 +2881,8 @@ SOFTWARE.
 ========================================================================
 Document SHA-256: 417c6c9f11c44a2e16b43a4bcfb93f7fd0204541bc80b00344316bc04919c393
 Sources:
-  tldts-core@6.1.86 / LICENSE
-  tldts@6.1.86 / LICENSE
+  tldts-core@7.6.10 / LICENSE
+  tldts@7.6.10 / LICENSE
 
 Copyright (c) 2017 Thomas Parisot, 2018 Rémi Berson
 
@@ -3233,32 +3287,6 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
-
-========================================================================
-Document SHA-256: 48186f5950f28caaafaa7f4c18b0b31350bea5c93f3a2d74b883b35a0d528863
-Sources:
-  iconv-lite@0.6.3 / LICENSE
-
-Copyright (c) 2011 Alexander Shtuchkin
-
-Permission is hereby granted, free of charge, to any person obtaining
-a copy of this software and associated documentation files (the
-"Software"), to deal in the Software without restriction, including
-without limitation the rights to use, copy, modify, merge, publish,
-distribute, sublicense, and/or sell copies of the Software, and to
-permit persons to whom the Software is furnished to do so, subject to
-the following conditions:
-
-The above copyright notice and this permission notice shall be
-included in all copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
-EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
-MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
-NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE
-LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
-OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
-WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ========================================================================
 Document SHA-256: 4918b99deb04bad7ac6e3398e28d1a06eca1f713387ea3ee95d8200062f6469b
@@ -4283,6 +4311,34 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ========================================================================
+Document SHA-256: 52bdba9bf5fac525440ed388a9a85e9fa9040e4c9fd6713cab4d56495f6d174a
+Sources:
+  bidi-js@1.1.0 / LICENSE.txt
+
+Copyright (c) 2021 Jason Johnston
+
+MIT License
+
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of this software and associated documentation files (the
+"Software"), to deal in the Software without restriction, including
+without limitation the rights to use, copy, modify, merge, publish,
+distribute, sublicense, and/or sell copies of the Software, and to
+permit persons to whom the Software is furnished to do so, subject to
+the following conditions:
+
+The above copyright notice and this permission notice shall be
+included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
+NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE
+LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
+OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
+WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+========================================================================
 Document SHA-256: 5429b522eadea96797fbf83fae978b06e967fbbf4daffbd5431c7da3fe518278
 Sources:
   next@16.4.6 / dist/compiled/@vercel/detect-agent/LICENSE
@@ -4650,6 +4706,128 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+========================================================================
+Document SHA-256: 5537d4d10b76b81b6e8dfd8b644480a4b1efa332fbb0cdb61126c5be781ef7b4
+Sources:
+  mdn-data@2.27.1 / LICENSE
+
+CC0 1.0 Universal
+
+Statement of Purpose
+
+The laws of most jurisdictions throughout the world automatically confer
+exclusive Copyright and Related Rights (defined below) upon the creator and
+subsequent owner(s) (each and all, an "owner") of an original work of
+authorship and/or a database (each, a "Work").
+
+Certain owners wish to permanently relinquish those rights to a Work for the
+purpose of contributing to a commons of creative, cultural and scientific
+works ("Commons") that the public can reliably and without fear of later
+claims of infringement build upon, modify, incorporate in other works, reuse
+and redistribute as freely as possible in any form whatsoever and for any
+purposes, including without limitation commercial purposes. These owners may
+contribute to the Commons to promote the ideal of a free culture and the
+further production of creative, cultural and scientific works, or to gain
+reputation or greater distribution for their Work in part through the use and
+efforts of others.
+
+For these and/or other purposes and motivations, and without any expectation
+of additional consideration or compensation, the person associating CC0 with a
+Work (the "Affirmer"), to the extent that he or she is an owner of Copyright
+and Related Rights in the Work, voluntarily elects to apply CC0 to the Work
+and publicly distribute the Work under its terms, with knowledge of his or her
+Copyright and Related Rights in the Work and the meaning and intended legal
+effect of CC0 on those rights.
+
+1. Copyright and Related Rights. A Work made available under CC0 may be
+protected by copyright and related or neighboring rights ("Copyright and
+Related Rights"). Copyright and Related Rights include, but are not limited
+to, the following:
+
+  i. the right to reproduce, adapt, distribute, perform, display, communicate,
+  and translate a Work;
+
+  ii. moral rights retained by the original author(s) and/or performer(s);
+
+  iii. publicity and privacy rights pertaining to a person's image or likeness
+  depicted in a Work;
+
+  iv. rights protecting against unfair competition in regards to a Work,
+  subject to the limitations in paragraph 4(a), below;
+
+  v. rights protecting the extraction, dissemination, use and reuse of data in
+  a Work;
+
+  vi. database rights (such as those arising under Directive 96/9/EC of the
+  European Parliament and of the Council of 11 March 1996 on the legal
+  protection of databases, and under any national implementation thereof,
+  including any amended or successor version of such directive); and
+
+  vii. other similar, equivalent or corresponding rights throughout the world
+  based on applicable law or treaty, and any national implementations thereof.
+
+2. Waiver. To the greatest extent permitted by, but not in contravention of,
+applicable law, Affirmer hereby overtly, fully, permanently, irrevocably and
+unconditionally waives, abandons, and surrenders all of Affirmer's Copyright
+and Related Rights and associated claims and causes of action, whether now
+known or unknown (including existing as well as future claims and causes of
+action), in the Work (i) in all territories worldwide, (ii) for the maximum
+duration provided by applicable law or treaty (including future time
+extensions), (iii) in any current or future medium and for any number of
+copies, and (iv) for any purpose whatsoever, including without limitation
+commercial, advertising or promotional purposes (the "Waiver"). Affirmer makes
+the Waiver for the benefit of each member of the public at large and to the
+detriment of Affirmer's heirs and successors, fully intending that such Waiver
+shall not be subject to revocation, rescission, cancellation, termination, or
+any other legal or equitable action to disrupt the quiet enjoyment of the Work
+by the public as contemplated by Affirmer's express Statement of Purpose.
+
+3. Public License Fallback. Should any part of the Waiver for any reason be
+judged legally invalid or ineffective under applicable law, then the Waiver
+shall be preserved to the maximum extent permitted taking into account
+Affirmer's express Statement of Purpose. In addition, to the extent the Waiver
+is so judged Affirmer hereby grants to each affected person a royalty-free,
+non transferable, non sublicensable, non exclusive, irrevocable and
+unconditional license to exercise Affirmer's Copyright and Related Rights in
+the Work (i) in all territories worldwide, (ii) for the maximum duration
+provided by applicable law or treaty (including future time extensions), (iii)
+in any current or future medium and for any number of copies, and (iv) for any
+purpose whatsoever, including without limitation commercial, advertising or
+promotional purposes (the "License"). The License shall be deemed effective as
+of the date CC0 was applied by Affirmer to the Work. Should any part of the
+License for any reason be judged legally invalid or ineffective under
+applicable law, such partial invalidity or ineffectiveness shall not
+invalidate the remainder of the License, and in such case Affirmer hereby
+affirms that he or she will not (i) exercise any of his or her remaining
+Copyright and Related Rights in the Work or (ii) assert any associated claims
+and causes of action with respect to the Work, in either case contrary to
+Affirmer's express Statement of Purpose.
+
+4. Limitations and Disclaimers.
+
+  a. No trademark or patent rights held by Affirmer are waived, abandoned,
+  surrendered, licensed or otherwise affected by this document.
+
+  b. Affirmer offers the Work as-is and makes no representations or warranties
+  of any kind concerning the Work, express, implied, statutory or otherwise,
+  including without limitation warranties of title, merchantability, fitness
+  for a particular purpose, non infringement, or the absence of latent or
+  other defects, accuracy, or the present or absence of errors, whether or not
+  discoverable, all to the greatest extent permissible under applicable law.
+
+  c. Affirmer disclaims responsibility for clearing rights of other persons
+  that may apply to the Work or any use thereof, including without limitation
+  any person's Copyright and Related Rights in the Work. Further, Affirmer
+  disclaims responsibility for obtaining any necessary consents, permissions
+  or other rights required for any use of the Work.
+
+  d. Affirmer understands and acknowledges that Creative Commons is not a
+  party to this document and has no duty or obligation with respect to this
+  CC0 or use of the Work.
+
+For more information, please see
+<http://creativecommons.org/publicdomain/zero/1.0/>
 
 ========================================================================
 Document SHA-256: 5551a1f1ad85ee0c3f0dde47df9d8a72ae1646f899efd15ab639346b12af471c
@@ -5051,34 +5229,6 @@ FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR
 COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER
 IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
 CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
-
-========================================================================
-Document SHA-256: 5751f13775079538032e0f21977344efe265b1bdb7ecf8ba368a39f30e550471
-Sources:
-  nwsapi@2.2.27 / LICENSE
-
-Copyright (c) 2007-2026 Diego Perini (http://www.iport.it/)
-
-Permission is hereby granted, free of charge, to any person
-obtaining a copy of this software and associated documentation
-files (the "Software"), to deal in the Software without
-restriction, including without limitation the rights to use,
-copy, modify, merge, publish, distribute, sublicense, and/or
-sell copies of the Software, and to permit persons to whom the
-Software is furnished to do so, subject to the following
-conditions:
-
-The above copyright notice and this permission notice shall be
-included in all copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
-EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES
-OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
-NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT
-HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
-WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
-FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR
-OTHER DEALINGS IN THE SOFTWARE.
 
 ========================================================================
 Document SHA-256: 58d1e17ffe5109a7ae296caafcadfdbe6a7d176f0bc4ab01e12a689b0499d8bd
@@ -6889,7 +7039,7 @@ Creative Commons may be contacted at creativecommons.org.
 ========================================================================
 Document SHA-256: 71a9662be91fb39ec8bcb8f8c69ce2fd98c8f1532d665343e0a544ce29c6f451
 Sources:
-  cssstyle@4.6.0 / LICENSE
+  cssstyle@5.3.7 / LICENSE
 
 Copyright (c) Chad Walker
 
@@ -7087,10 +7237,10 @@ THE SOFTWARE.
 ========================================================================
 Document SHA-256: 745f4ee4c28f6ddde845f4326610128ff29c73fa35cf8cd68aef06010355dc53
 Sources:
-  data-urls@5.0.0 / LICENSE.txt
-  html-encoding-sniffer@4.0.0 / LICENSE.txt
-  whatwg-encoding@3.1.1 / LICENSE.txt
+  data-urls@6.0.1 / LICENSE.txt
+  html-encoding-sniffer@6.0.0 / LICENSE.txt
   whatwg-mimetype@4.0.0 / LICENSE.txt
+  whatwg-mimetype@5.0.0 / LICENSE.txt
 
 Copyright © Domenic Denicola <d@domenic.me>
 
@@ -7967,7 +8117,7 @@ SOFTWARE.
 ========================================================================
 Document SHA-256: 85455827a2fca8d943907a0a342b2dc6e9981d0ebf007ad7cb7f71d357411173
 Sources:
-  tr46@5.1.1 / LICENSE.md
+  tr46@6.0.0 / LICENSE.md
 
 The MIT License (MIT)
 
@@ -9407,6 +9557,33 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ========================================================================
+Document SHA-256: 937e8ea6d28e259cb0a3703148f6b292c50708013888372feae61e3520b18100
+Sources:
+  require-from-string@2.0.2 / license
+
+The MIT License (MIT)
+
+Copyright (c) Vsevolod Strukchinsky <floatdrop@gmail.com> (github.com/floatdrop)
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+
+========================================================================
 Document SHA-256: 93fca2015edd5c54a13829179a37ee8bb48a9e1529a645bf2ce2bf563ff707d2
 Sources:
   franc-min@6.2.0 / upstream:upstream/franc-6.2.0-LICENSE.txt
@@ -9630,7 +9807,6 @@ terms above.
 ========================================================================
 Document SHA-256: 9647e3a9f36678c1344722f4d1f9804e127af21329586c477c0af12c087336d4
 Sources:
-  lru-cache@10.4.3 / LICENSE
   next@16.4.6 / dist/compiled/lru-cache/LICENSE
 
 The ISC License
@@ -13055,36 +13231,9 @@ will be liable to anyone for any damages related to this
 software or this license, under any kind of legal claim._**
 
 ========================================================================
-Document SHA-256: aa72fb6117e423794ec098a00d0413fa4ceb2369b68869e07d32ca32235a5f1e
-Sources:
-  safer-buffer@2.1.2 / LICENSE
-
-MIT License
-
-Copyright (c) 2018 Nikita Skovoroda <chalkerx@gmail.com>
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
-
-========================================================================
 Document SHA-256: abf630135f66e3a348803e53fa0eb95b6e76117b555e5a2b4d76cf951c76757b
 Sources:
-  whatwg-url@14.2.0 / LICENSE.txt
+  whatwg-url@15.1.0 / LICENSE.txt
 
 The MIT License (MIT)
 
@@ -13602,6 +13751,33 @@ IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
 CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ========================================================================
+Document SHA-256: bae0ff6b3f0ec4e02b7ca2f7710dac791012721e1f9b3d0e9af567eb6f796e09
+Sources:
+  @exodus/bytes@1.16.0 / LICENSE
+
+MIT License
+
+Copyright (c) 2024-2025 Exodus Movement
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+========================================================================
 Document SHA-256: bb06f5791c0314bf5527083cc3b1a6e5ed1054eaf406f7006b9e6d6c24023e6f
 Sources:
   @playwright/test@1.62.1 / LICENSE
@@ -13994,7 +14170,8 @@ SOFTWARE.
 ========================================================================
 Document SHA-256: bfcd4c64ffbf7cef4727b14db6d4f940eadea217897a305cec620151fd67877f
 Sources:
-  @csstools/color-helpers@5.1.0 / LICENSE.md
+  @csstools/color-helpers@6.1.3 / LICENSE.md
+  @csstools/css-syntax-patches-for-csstree@1.1.17 / LICENSE.md
 
 MIT No Attribution (MIT-0)
 
@@ -15039,7 +15216,7 @@ SOFTWARE.
 ========================================================================
 Document SHA-256: c96049464aa938ef69bdac81b0b3de57b1d0ea65d9de71ca05b4a3833bd5dc44
 Sources:
-  jsdom@26.1.0 / LICENSE.txt
+  jsdom@27.4.0 / LICENSE.txt
 
 Copyright (c) 2010 Elijah Insua
 
@@ -15185,7 +15362,7 @@ USE OR OTHER DEALINGS IN THE SOFTWARE.
 ========================================================================
 Document SHA-256: cc645a131c9430f0a39f851ae8230eea248fab10a3f1192b68daae769cea5df9
 Sources:
-  webidl-conversions@7.0.0 / LICENSE.md
+  webidl-conversions@8.0.1 / LICENSE.md
 
 # The BSD 2-Clause License
 
@@ -15446,7 +15623,7 @@ CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ========================================================================
 Document SHA-256: d1d289fa0bc1bd01615965f2511bdd1502ea65c697266c24341900781d74a23f
 Sources:
-  @asamuzakjp/css-color@3.2.0 / LICENSE
+  @asamuzakjp/css-color@4.1.2 / LICENSE
 
 MIT License
 
@@ -16992,6 +17169,33 @@ OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ========================================================================
+Document SHA-256: dfdcec4b87236077b685bbc312f2e59d2af46d72976c292d22b7ad9623b933d2
+Sources:
+  @asamuzakjp/dom-selector@6.8.1 / LICENSE
+
+MIT License
+
+Copyright (c) 2023 asamuzaK (Kazz)
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+========================================================================
 Document SHA-256: e09404d2ce2bbcfa43c4f9c647331262cedbde7935bad720db00f7b8763f185d
 Sources:
   eslint-import-resolver-node@0.3.10 / LICENSE
@@ -17215,10 +17419,10 @@ SOFTWARE.
 ========================================================================
 Document SHA-256: e74bb0fbc94c7fb0d4e04c4967a89b2ce9bd447376fb1d036b3f65b782ca882a
 Sources:
-  @csstools/css-calc@2.1.4 / LICENSE.md
-  @csstools/css-color-parser@3.1.0 / LICENSE.md
-  @csstools/css-parser-algorithms@3.0.5 / LICENSE.md
-  @csstools/css-tokenizer@3.0.4 / LICENSE.md
+  @csstools/css-calc@3.4.4 / LICENSE.md
+  @csstools/css-color-parser@4.2.8 / LICENSE.md
+  @csstools/css-parser-algorithms@4.0.3 / LICENSE.md
+  @csstools/css-tokenizer@4.0.3 / LICENSE.md
 
 The MIT License (MIT)
 

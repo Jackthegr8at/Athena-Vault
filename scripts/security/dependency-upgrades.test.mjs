@@ -10,7 +10,7 @@ const expand = minimatchRequire('brace-expansion');
 const parseAddresses = webRequire('nodemailer/lib/addressparser');
 const nodemailer = webRequire('nodemailer');
 
-test('checks all locked copies of Vite, Better Auth and semver against the reviewed versions', () => {
+test('checks all locked copies of Vite, Better Auth, semver and parse5 against the reviewed versions', () => {
   const lock = readFileSync(new URL('../../pnpm-lock.yaml', import.meta.url), 'utf8').replaceAll('\r\n', '\n');
   const packages = lock.split('\npackages:\n')[1].split('\nsnapshots:')[0];
   const versions = (name) => [...packages.matchAll(/^  '?([^'\n]+)@([^@':\n]+)'?:$/gm)]
@@ -28,6 +28,8 @@ test('checks all locked copies of Vite, Better Auth and semver against the revie
   }
   // CVE-2026-137201 affects both transitive branches.
   assert.deepEqual(versions('semver'), ['6.3.2', '7.8.6']);
+  // CVE-2026-133245. jsdom brings in parse5 for DOM tests.
+  assert.deepEqual(versions('parse5'), ['8.1.1']);
 });
 
 test('pins patched Nodemailer and the compatible legacy brace-expansion API', () => {
