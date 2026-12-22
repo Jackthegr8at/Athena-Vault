@@ -1,6 +1,6 @@
 {
   "formatVersion": 1,
-  "lockfileSha256": "662f8def415930b4fd7b3b27c267f9e9be0c9ae07ab886f0240659ec8d41bb97",
+  "lockfileSha256": "09053b99266c219a93ab34b554396bda255c40162fb52d8c4a90f6921a586bfa",
   "scope": "Exact lockfile packages; only locally installed matching versions have harvested notices. Missing platforms and unknown/missing licenses require artifact review.",
   "packages": [
     {
@@ -233,7 +233,7 @@
     },
     {
       "name": "@better-auth/core",
-      "version": "1.7.2",
+      "version": "1.7.31",
       "installed": true,
       "license": "MIT",
       "notices": [
@@ -245,7 +245,7 @@
     },
     {
       "name": "@better-auth/drizzle-adapter",
-      "version": "1.7.2",
+      "version": "1.7.31",
       "installed": true,
       "license": "MIT",
       "notices": [
@@ -257,7 +257,7 @@
     },
     {
       "name": "@better-auth/kysely-adapter",
-      "version": "1.7.2",
+      "version": "1.7.31",
       "installed": true,
       "license": "MIT",
       "notices": [
@@ -269,7 +269,7 @@
     },
     {
       "name": "@better-auth/memory-adapter",
-      "version": "1.7.2",
+      "version": "1.7.31",
       "installed": true,
       "license": "MIT",
       "notices": [
@@ -281,7 +281,7 @@
     },
     {
       "name": "@better-auth/mongo-adapter",
-      "version": "1.7.2",
+      "version": "1.7.31",
       "installed": true,
       "license": "MIT",
       "notices": [
@@ -293,7 +293,7 @@
     },
     {
       "name": "@better-auth/passkey",
-      "version": "1.7.2",
+      "version": "1.7.31",
       "installed": true,
       "license": "MIT",
       "notices": [
@@ -305,7 +305,7 @@
     },
     {
       "name": "@better-auth/prisma-adapter",
-      "version": "1.7.2",
+      "version": "1.7.31",
       "installed": true,
       "license": "MIT",
       "notices": [
@@ -317,7 +317,7 @@
     },
     {
       "name": "@better-auth/telemetry",
-      "version": "1.7.2",
+      "version": "1.7.31",
       "installed": true,
       "license": "MIT",
       "notices": [
@@ -329,26 +329,19 @@
     },
     {
       "name": "@better-auth/utils",
-      "version": "0.4.2",
-      "installed": true,
-      "license": "MIT",
-      "notices": []
-    },
-    {
-      "name": "@better-auth/utils",
-      "version": "0.5.0",
+      "version": "0.5.3",
       "installed": true,
       "license": "MIT",
       "notices": [
         {
-          "file": "upstream:upstream/better-auth-utils-0.5.0-LICENSE.txt",
+          "file": "LICENSE",
           "sha256": "4b2c682c7e61a846dd1df68f6a290fe0971c577a2a2c669bf23041795053dc61"
         }
       ]
     },
     {
       "name": "@better-fetch/fetch",
-      "version": "1.3.1",
+      "version": "1.3.3",
       "installed": true,
       "license": "MIT",
       "notices": [
@@ -492,6 +485,13 @@
       "notices": []
     },
     {
+      "name": "@esbuild/aix-ppc64",
+      "version": "0.28.2",
+      "installed": false,
+      "license": null,
+      "notices": []
+    },
+    {
       "name": "@esbuild/android-arm64",
       "version": "0.25.12",
       "installed": false,
@@ -501,6 +501,13 @@
     {
       "name": "@esbuild/android-arm64",
       "version": "0.28.1",
+      "installed": false,
+      "license": null,
+      "notices": []
+    },
+    {
+      "name": "@esbuild/android-arm64",
+      "version": "0.28.2",
       "installed": false,
       "license": null,
       "notices": []
@@ -520,6 +527,13 @@
       "notices": []
     },
     {
+      "name": "@esbuild/android-arm",
+      "version": "0.28.2",
+      "installed": false,
+      "license": null,
+      "notices": []
+    },
+    {
       "name": "@esbuild/android-x64",
       "version": "0.25.12",
       "installed": false,
@@ -529,6 +543,13 @@
     {
       "name": "@esbuild/android-x64",
       "version": "0.28.1",
+      "installed": false,
+      "license": null,
+      "notices": []
+    },
+    {
+      "name": "@esbuild/android-x64",
+      "version": "0.28.2",
       "installed": false,
       "license": null,
       "notices": []
@@ -548,6 +569,13 @@
       "notices": []
     },
     {
+      "name": "@esbuild/darwin-arm64",
+      "version": "0.28.2",
+      "installed": false,
+      "license": null,
+      "notices": []
+    },
+    {
       "name": "@esbuild/darwin-x64",
       "version": "0.25.12",
       "installed": false,
@@ -557,6 +585,13 @@
     {
       "name": "@esbuild/darwin-x64",
       "version": "0.28.1",
+      "installed": false,
+      "license": null,
+      "notices": []
+    },
+    {
+      "name": "@esbuild/darwin-x64",
+      "version": "0.28.2",
       "installed": false,
       "license": null,
       "notices": []
@@ -576,6 +611,13 @@
       "notices": []
     },
     {
+      "name": "@esbuild/freebsd-arm64",
+      "version": "0.28.2",
+      "installed": false,
+      "license": null,
+      "notices": []
+    },
+    {
       "name": "@esbuild/freebsd-x64",
       "version": "0.25.12",
       "installed": false,
@@ -585,6 +627,13 @@
     {
       "name": "@esbuild/freebsd-x64",
       "version": "0.28.1",
+      "installed": false,
+      "license": null,
+      "notices": []
+    },
+    {
+      "name": "@esbuild/freebsd-x64",
+      "version": "0.28.2",
       "installed": false,
       "license": null,
       "notices": []
@@ -604,6 +653,13 @@
       "notices": []
     },
     {
+      "name": "@esbuild/linux-arm64",
+      "version": "0.28.2",
+      "installed": false,
+      "license": null,
+      "notices": []
+    },
+    {
       "name": "@esbuild/linux-arm",
       "version": "0.25.12",
       "installed": false,
@@ -613,6 +669,13 @@
     {
       "name": "@esbuild/linux-arm",
       "version": "0.28.1",
+      "installed": false,
+      "license": null,
+      "notices": []
+    },
+    {
+      "name": "@esbuild/linux-arm",
+      "version": "0.28.2",
       "installed": false,
       "license": null,
       "notices": []
@@ -632,6 +695,13 @@
       "notices": []
     },
     {
+      "name": "@esbuild/linux-ia32",
+      "version": "0.28.2",
+      "installed": false,
+      "license": null,
+      "notices": []
+    },
+    {
       "name": "@esbuild/linux-loong64",
       "version": "0.25.12",
       "installed": false,
@@ -641,6 +711,13 @@
     {
       "name": "@esbuild/linux-loong64",
       "version": "0.28.1",
+      "installed": false,
+      "license": null,
+      "notices": []
+    },
+    {
+      "name": "@esbuild/linux-loong64",
+      "version": "0.28.2",
       "installed": false,
       "license": null,
       "notices": []
@@ -660,6 +737,13 @@
       "notices": []
     },
     {
+      "name": "@esbuild/linux-mips64el",
+      "version": "0.28.2",
+      "installed": false,
+      "license": null,
+      "notices": []
+    },
+    {
       "name": "@esbuild/linux-ppc64",
       "version": "0.25.12",
       "installed": false,
@@ -669,6 +753,13 @@
     {
       "name": "@esbuild/linux-ppc64",
       "version": "0.28.1",
+      "installed": false,
+      "license": null,
+      "notices": []
+    },
+    {
+      "name": "@esbuild/linux-ppc64",
+      "version": "0.28.2",
       "installed": false,
       "license": null,
       "notices": []
@@ -688,6 +779,13 @@
       "notices": []
     },
     {
+      "name": "@esbuild/linux-riscv64",
+      "version": "0.28.2",
+      "installed": false,
+      "license": null,
+      "notices": []
+    },
+    {
       "name": "@esbuild/linux-s390x",
       "version": "0.25.12",
       "installed": false,
@@ -697,6 +795,13 @@
     {
       "name": "@esbuild/linux-s390x",
       "version": "0.28.1",
+      "installed": false,
+      "license": null,
+      "notices": []
+    },
+    {
+      "name": "@esbuild/linux-s390x",
+      "version": "0.28.2",
       "installed": false,
       "license": null,
       "notices": []
@@ -716,6 +821,13 @@
       "notices": []
     },
     {
+      "name": "@esbuild/linux-x64",
+      "version": "0.28.2",
+      "installed": false,
+      "license": null,
+      "notices": []
+    },
+    {
       "name": "@esbuild/netbsd-arm64",
       "version": "0.25.12",
       "installed": false,
@@ -725,6 +837,13 @@
     {
       "name": "@esbuild/netbsd-arm64",
       "version": "0.28.1",
+      "installed": false,
+      "license": null,
+      "notices": []
+    },
+    {
+      "name": "@esbuild/netbsd-arm64",
+      "version": "0.28.2",
       "installed": false,
       "license": null,
       "notices": []
@@ -744,6 +863,13 @@
       "notices": []
     },
     {
+      "name": "@esbuild/netbsd-x64",
+      "version": "0.28.2",
+      "installed": false,
+      "license": null,
+      "notices": []
+    },
+    {
       "name": "@esbuild/openbsd-arm64",
       "version": "0.25.12",
       "installed": false,
@@ -753,6 +879,13 @@
     {
       "name": "@esbuild/openbsd-arm64",
       "version": "0.28.1",
+      "installed": false,
+      "license": null,
+      "notices": []
+    },
+    {
+      "name": "@esbuild/openbsd-arm64",
+      "version": "0.28.2",
       "installed": false,
       "license": null,
       "notices": []
@@ -772,6 +905,13 @@
       "notices": []
     },
     {
+      "name": "@esbuild/openbsd-x64",
+      "version": "0.28.2",
+      "installed": false,
+      "license": null,
+      "notices": []
+    },
+    {
       "name": "@esbuild/openharmony-arm64",
       "version": "0.25.12",
       "installed": false,
@@ -781,6 +921,13 @@
     {
       "name": "@esbuild/openharmony-arm64",
       "version": "0.28.1",
+      "installed": false,
+      "license": null,
+      "notices": []
+    },
+    {
+      "name": "@esbuild/openharmony-arm64",
+      "version": "0.28.2",
       "installed": false,
       "license": null,
       "notices": []
@@ -800,6 +947,13 @@
       "notices": []
     },
     {
+      "name": "@esbuild/sunos-x64",
+      "version": "0.28.2",
+      "installed": false,
+      "license": null,
+      "notices": []
+    },
+    {
       "name": "@esbuild/win32-arm64",
       "version": "0.25.12",
       "installed": false,
@@ -814,6 +968,13 @@
       "notices": []
     },
     {
+      "name": "@esbuild/win32-arm64",
+      "version": "0.28.2",
+      "installed": false,
+      "license": null,
+      "notices": []
+    },
+    {
       "name": "@esbuild/win32-ia32",
       "version": "0.25.12",
       "installed": false,
@@ -823,6 +984,13 @@
     {
       "name": "@esbuild/win32-ia32",
       "version": "0.28.1",
+      "installed": false,
+      "license": null,
+      "notices": []
+    },
+    {
+      "name": "@esbuild/win32-ia32",
+      "version": "0.28.2",
       "installed": false,
       "license": null,
       "notices": []
@@ -850,6 +1018,13 @@
           "sha256": "f2b90afb27a6bc02915e506d60b5271f69a4dcc643b674c83584077c547d71dc"
         }
       ]
+    },
+    {
+      "name": "@esbuild/win32-x64",
+      "version": "0.28.2",
+      "installed": true,
+      "license": "MIT",
+      "notices": []
     },
     {
       "name": "@eslint-community/eslint-utils",
@@ -1330,6 +1505,18 @@
       ]
     },
     {
+      "name": "@isaacs/nonrecursive-glob-match",
+      "version": "1.1.0",
+      "installed": true,
+      "license": "BlueOak-1.0.0",
+      "notices": [
+        {
+          "file": "LICENSE.md",
+          "sha256": "1a9975c75cfc205b54615d0f0daad869a240f5e348eb1a3d431fc7644dd5fd67"
+        }
+      ]
+    },
+    {
       "name": "@jridgewell/gen-mapping",
       "version": "0.3.13",
       "installed": true,
@@ -1429,70 +1616,70 @@
     },
     {
       "name": "@next/env",
-      "version": "16.3.8",
+      "version": "16.4.6",
       "installed": true,
       "license": "MIT",
       "notices": []
     },
     {
       "name": "@next/eslint-plugin-next",
-      "version": "16.3.8",
+      "version": "16.4.6",
       "installed": true,
       "license": "MIT",
       "notices": []
     },
     {
       "name": "@next/swc-darwin-arm64",
-      "version": "16.3.8",
+      "version": "16.4.6",
       "installed": false,
       "license": null,
       "notices": []
     },
     {
       "name": "@next/swc-darwin-x64",
-      "version": "16.3.8",
+      "version": "16.4.6",
       "installed": false,
       "license": null,
       "notices": []
     },
     {
       "name": "@next/swc-linux-arm64-gnu",
-      "version": "16.3.8",
+      "version": "16.4.6",
       "installed": false,
       "license": null,
       "notices": []
     },
     {
       "name": "@next/swc-linux-arm64-musl",
-      "version": "16.3.8",
+      "version": "16.4.6",
       "installed": false,
       "license": null,
       "notices": []
     },
     {
       "name": "@next/swc-linux-x64-gnu",
-      "version": "16.3.8",
+      "version": "16.4.6",
       "installed": false,
       "license": null,
       "notices": []
     },
     {
       "name": "@next/swc-linux-x64-musl",
-      "version": "16.3.8",
+      "version": "16.4.6",
       "installed": false,
       "license": null,
       "notices": []
     },
     {
       "name": "@next/swc-win32-arm64-msvc",
-      "version": "16.3.8",
+      "version": "16.4.6",
       "installed": false,
       "license": null,
       "notices": []
     },
     {
       "name": "@next/swc-win32-x64-msvc",
-      "version": "16.3.8",
+      "version": "16.4.6",
       "installed": true,
       "license": "MIT",
       "notices": []
@@ -1530,18 +1717,6 @@
         {
           "file": "LICENSE",
           "sha256": "db46a6c778709eee423c9183f3676759872d241d1dca20b4f65625346311e06b"
-        }
-      ]
-    },
-    {
-      "name": "@opentelemetry/semantic-conventions",
-      "version": "1.43.0",
-      "installed": true,
-      "license": "Apache-2.0",
-      "notices": [
-        {
-          "file": "LICENSE",
-          "sha256": "43070e2d4e532684de521b885f385d0841030efa2b1a20bafb76133a5e1379c1"
         }
       ]
     },
@@ -2187,188 +2362,178 @@
     },
     {
       "name": "@rollup/rollup-android-arm-eabi",
-      "version": "4.62.4",
+      "version": "4.66.0",
       "installed": false,
       "license": null,
       "notices": []
     },
     {
       "name": "@rollup/rollup-android-arm64",
-      "version": "4.62.4",
+      "version": "4.66.0",
       "installed": false,
       "license": null,
       "notices": []
     },
     {
       "name": "@rollup/rollup-darwin-arm64",
-      "version": "4.62.4",
+      "version": "4.66.0",
       "installed": false,
       "license": null,
       "notices": []
     },
     {
       "name": "@rollup/rollup-darwin-x64",
-      "version": "4.62.4",
+      "version": "4.66.0",
       "installed": false,
       "license": null,
       "notices": []
     },
     {
       "name": "@rollup/rollup-freebsd-arm64",
-      "version": "4.62.4",
+      "version": "4.66.0",
       "installed": false,
       "license": null,
       "notices": []
     },
     {
       "name": "@rollup/rollup-freebsd-x64",
-      "version": "4.62.4",
+      "version": "4.66.0",
       "installed": false,
       "license": null,
       "notices": []
     },
     {
       "name": "@rollup/rollup-linux-arm-gnueabihf",
-      "version": "4.62.4",
+      "version": "4.66.0",
       "installed": false,
       "license": null,
       "notices": []
     },
     {
       "name": "@rollup/rollup-linux-arm-musleabihf",
-      "version": "4.62.4",
+      "version": "4.66.0",
       "installed": false,
       "license": null,
       "notices": []
     },
     {
       "name": "@rollup/rollup-linux-arm64-gnu",
-      "version": "4.62.4",
+      "version": "4.66.0",
       "installed": false,
       "license": null,
       "notices": []
     },
     {
       "name": "@rollup/rollup-linux-arm64-musl",
-      "version": "4.62.4",
+      "version": "4.66.0",
       "installed": false,
       "license": null,
       "notices": []
     },
     {
       "name": "@rollup/rollup-linux-loong64-gnu",
-      "version": "4.62.4",
+      "version": "4.66.0",
       "installed": false,
       "license": null,
       "notices": []
     },
     {
       "name": "@rollup/rollup-linux-loong64-musl",
-      "version": "4.62.4",
+      "version": "4.66.0",
       "installed": false,
       "license": null,
       "notices": []
     },
     {
       "name": "@rollup/rollup-linux-ppc64-gnu",
-      "version": "4.62.4",
+      "version": "4.66.0",
       "installed": false,
       "license": null,
       "notices": []
     },
     {
       "name": "@rollup/rollup-linux-ppc64-musl",
-      "version": "4.62.4",
+      "version": "4.66.0",
       "installed": false,
       "license": null,
       "notices": []
     },
     {
       "name": "@rollup/rollup-linux-riscv64-gnu",
-      "version": "4.62.4",
+      "version": "4.66.0",
       "installed": false,
       "license": null,
       "notices": []
     },
     {
       "name": "@rollup/rollup-linux-riscv64-musl",
-      "version": "4.62.4",
+      "version": "4.66.0",
       "installed": false,
       "license": null,
       "notices": []
     },
     {
       "name": "@rollup/rollup-linux-s390x-gnu",
-      "version": "4.62.4",
+      "version": "4.66.0",
       "installed": false,
       "license": null,
       "notices": []
     },
     {
       "name": "@rollup/rollup-linux-x64-gnu",
-      "version": "4.62.4",
+      "version": "4.66.0",
       "installed": false,
       "license": null,
       "notices": []
     },
     {
       "name": "@rollup/rollup-linux-x64-musl",
-      "version": "4.62.4",
+      "version": "4.66.0",
       "installed": false,
       "license": null,
       "notices": []
     },
     {
       "name": "@rollup/rollup-openbsd-x64",
-      "version": "4.62.4",
+      "version": "4.66.0",
       "installed": false,
       "license": null,
       "notices": []
     },
     {
       "name": "@rollup/rollup-openharmony-arm64",
-      "version": "4.62.4",
+      "version": "4.66.0",
       "installed": false,
       "license": null,
       "notices": []
     },
     {
       "name": "@rollup/rollup-win32-arm64-msvc",
-      "version": "4.62.4",
+      "version": "4.66.0",
       "installed": false,
       "license": null,
       "notices": []
     },
     {
       "name": "@rollup/rollup-win32-ia32-msvc",
-      "version": "4.62.4",
+      "version": "4.66.0",
       "installed": false,
       "license": null,
       "notices": []
     },
     {
       "name": "@rollup/rollup-win32-x64-gnu",
-      "version": "4.62.4",
+      "version": "4.66.0",
       "installed": true,
       "license": "MIT",
-      "notices": [
-        {
-          "file": "upstream:upstream/rollup-4.62.4-LICENSE.txt",
-          "sha256": "8c6d63129b7d1685b68bf9e8f403f5a4a7b0d58ab0c9336659f1622d29cecc9d"
-        }
-      ]
+      "notices": []
     },
     {
       "name": "@rollup/rollup-win32-x64-msvc",
-      "version": "4.62.4",
+      "version": "4.66.0",
       "installed": true,
       "license": "MIT",
-      "notices": [
-        {
-          "file": "upstream:upstream/rollup-4.62.4-LICENSE.txt",
-          "sha256": "8c6d63129b7d1685b68bf9e8f403f5a4a7b0d58ab0c9336659f1622d29cecc9d"
-        }
-      ]
+      "notices": []
     },
     {
       "name": "@rtsao/scc",
@@ -3210,7 +3375,7 @@
     },
     {
       "name": "@vitest/expect",
-      "version": "4.1.11",
+      "version": "4.1.12",
       "installed": true,
       "license": "MIT",
       "notices": [
@@ -3222,7 +3387,7 @@
     },
     {
       "name": "@vitest/mocker",
-      "version": "4.1.11",
+      "version": "4.1.12",
       "installed": true,
       "license": "MIT",
       "notices": [
@@ -3234,7 +3399,7 @@
     },
     {
       "name": "@vitest/pretty-format",
-      "version": "4.1.11",
+      "version": "4.1.12",
       "installed": true,
       "license": "MIT",
       "notices": [
@@ -3246,7 +3411,7 @@
     },
     {
       "name": "@vitest/runner",
-      "version": "4.1.11",
+      "version": "4.1.12",
       "installed": true,
       "license": "MIT",
       "notices": [
@@ -3258,7 +3423,7 @@
     },
     {
       "name": "@vitest/snapshot",
-      "version": "4.1.11",
+      "version": "4.1.12",
       "installed": true,
       "license": "MIT",
       "notices": [
@@ -3270,7 +3435,7 @@
     },
     {
       "name": "@vitest/spy",
-      "version": "4.1.11",
+      "version": "4.1.12",
       "installed": true,
       "license": "MIT",
       "notices": [
@@ -3282,7 +3447,7 @@
     },
     {
       "name": "@vitest/utils",
-      "version": "4.1.11",
+      "version": "4.1.12",
       "installed": true,
       "license": "MIT",
       "notices": [
@@ -3654,7 +3819,7 @@
     },
     {
       "name": "better-auth",
-      "version": "1.7.2",
+      "version": "1.7.31",
       "installed": true,
       "license": "MIT",
       "notices": [
@@ -3666,7 +3831,7 @@
     },
     {
       "name": "better-call",
-      "version": "1.4.0",
+      "version": "1.4.6",
       "installed": true,
       "license": "MIT",
       "notices": [
@@ -3929,7 +4094,7 @@
     },
     {
       "name": "cross-spawn",
-      "version": "7.0.6",
+      "version": "7.1.2",
       "installed": true,
       "license": "MIT",
       "notices": [
@@ -4411,6 +4576,18 @@
       ]
     },
     {
+      "name": "esbuild",
+      "version": "0.28.2",
+      "installed": true,
+      "license": "MIT",
+      "notices": [
+        {
+          "file": "LICENSE.md",
+          "sha256": "f2b90afb27a6bc02915e506d60b5271f69a4dcc643b674c83584077c547d71dc"
+        }
+      ]
+    },
+    {
       "name": "escalade",
       "version": "3.2.0",
       "installed": true,
@@ -4436,7 +4613,7 @@
     },
     {
       "name": "eslint-config-next",
-      "version": "16.3.8",
+      "version": "16.4.6",
       "installed": true,
       "license": "MIT",
       "notices": []
@@ -6088,7 +6265,7 @@
     },
     {
       "name": "minimatch",
-      "version": "10.2.6",
+      "version": "11.0.12",
       "installed": true,
       "license": "BlueOak-1.0.0",
       "notices": [
@@ -6160,6 +6337,18 @@
     },
     {
       "name": "nanoid",
+      "version": "3.3.20",
+      "installed": true,
+      "license": "MIT",
+      "notices": [
+        {
+          "file": "LICENSE",
+          "sha256": "33dc6a453e22e1f848a633be48c178791c3b07c70910c646f460e0100882aebe"
+        }
+      ]
+    },
+    {
+      "name": "nanoid",
       "version": "5.1.16",
       "installed": true,
       "license": "MIT",
@@ -6203,7 +6392,7 @@
     },
     {
       "name": "next",
-      "version": "16.3.8",
+      "version": "16.4.6",
       "installed": true,
       "license": "MIT",
       "notices": [
@@ -6360,6 +6549,10 @@
           "sha256": "cc1c988042c4f240b8475653c44480b428e806be8e16fbeedbe0cb52f4c5239e"
         },
         {
+          "file": "dist/compiled/fast-jwt/LICENSE",
+          "sha256": "1f11bc697065d354cba84f513d949707b08c935c448dd7667d8d8244f50a88a4"
+        },
+        {
           "file": "dist/compiled/find-up/LICENSE",
           "sha256": "c9808a775260db5602f6a0c29f5f8b78e81f9666a33623fedfa34a22208b1063"
         },
@@ -6422,10 +6615,6 @@
         {
           "file": "dist/compiled/json5/LICENSE",
           "sha256": "5b43c9cb06b2f11a0a141c88a9f2852452240d208bfcd5d00d67c2e8e2e4f480"
-        },
-        {
-          "file": "dist/compiled/jsonwebtoken/LICENSE",
-          "sha256": "8c566c84d9c264d1596466fb0131e3d2c365ad531e6ffb47e4f047731b60999c"
         },
         {
           "file": "dist/compiled/loader-runner/LICENSE",
@@ -6763,7 +6952,7 @@
     },
     {
       "name": "nodemailer",
-      "version": "10.0.9",
+      "version": "10.1.4",
       "installed": true,
       "license": "MIT-0",
       "notices": [
@@ -7086,6 +7275,18 @@
       ]
     },
     {
+      "name": "picomatch",
+      "version": "4.0.7",
+      "installed": true,
+      "license": "MIT",
+      "notices": [
+        {
+          "file": "LICENSE",
+          "sha256": "9219a3ebed1d1e1bc469cc605ca626c8433997a1a3013aba1338e03e381bbe11"
+        }
+      ]
+    },
+    {
       "name": "playwright-core",
       "version": "1.62.1",
       "installed": true,
@@ -7144,6 +7345,18 @@
     {
       "name": "postcss",
       "version": "8.5.26",
+      "installed": true,
+      "license": "MIT",
+      "notices": [
+        {
+          "file": "LICENSE",
+          "sha256": "a2764f26c5041bac476cf304efb9f7f2c9474c66409d1c187625885988bbfee0"
+        }
+      ]
+    },
+    {
+      "name": "postcss",
+      "version": "8.5.32",
       "installed": true,
       "license": "MIT",
       "notices": [
@@ -7459,7 +7672,7 @@
     },
     {
       "name": "rollup",
-      "version": "4.62.4",
+      "version": "4.66.0",
       "installed": true,
       "license": "MIT",
       "notices": [
@@ -7579,7 +7792,7 @@
     },
     {
       "name": "semver",
-      "version": "6.3.1",
+      "version": "6.3.2",
       "installed": true,
       "license": "ISC",
       "notices": [
@@ -7591,7 +7804,7 @@
     },
     {
       "name": "semver",
-      "version": "7.8.5",
+      "version": "7.8.6",
       "installed": true,
       "license": "ISC",
       "notices": [
@@ -8409,7 +8622,7 @@
     },
     {
       "name": "vite",
-      "version": "7.3.6",
+      "version": "7.3.8",
       "installed": true,
       "license": "MIT",
       "notices": [
@@ -8421,7 +8634,7 @@
     },
     {
       "name": "vitest",
-      "version": "4.1.11",
+      "version": "4.1.12",
       "installed": true,
       "license": "MIT",
       "notices": [
@@ -8589,7 +8802,7 @@
     },
     {
       "name": "ws",
-      "version": "8.21.3",
+      "version": "8.23.2",
       "installed": true,
       "license": "MIT",
       "notices": [
@@ -8697,19 +8910,7 @@
     },
     {
       "name": "zod",
-      "version": "3.25.76",
-      "installed": true,
-      "license": "MIT",
-      "notices": [
-        {
-          "file": "LICENSE",
-          "sha256": "f61cacc2acb8b71aa79a128b3e732bf25e02aab40747bbbd5bf00c97c9cda28d"
-        }
-      ]
-    },
-    {
-      "name": "zod",
-      "version": "4.4.3",
+      "version": "4.6.6",
       "installed": true,
       "license": "MIT",
       "notices": [
